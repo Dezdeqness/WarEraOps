@@ -26,3 +26,9 @@ end_of_line = crlf
 
 [*.md]
 trim_trailing_whitespace = false
+
+[.husky/**]
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true

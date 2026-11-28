@@ -28,10 +28,12 @@
     "fix": "npm run lint:fix && npm run format",
     "lint:staged": "lint-staged",
     "check:staged": "turbo run lint:staged",
-    "prepare": "husky"
+    "prepare": "husky",
+    "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose"
   },
   "devDependencies": {
     "@clack/prompts": "1.9.0",
+    "@commitlint/cli": "20.5.3",
     "@eslint/js": "9.39.5",
     "babel-plugin-module-resolver": "5.0.3",
     "eslint": "9.39.5",
