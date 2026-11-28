@@ -1,19 +1,19 @@
 export default {
-    semi: true,
-    singleQuote: false,
-    jsxSingleQuote: false,
+  semi: true,
+  singleQuote: false,
+  jsxSingleQuote: false,
 
-    tabWidth: 4,
-    useTabs: false,
+  tabWidth: 2,
+  useTabs: false,
 
-    printWidth: 100,
-    trailingComma: "all",
+  printWidth: 100,
+  trailingComma: "all",
 
-    bracketSpacing: true,
-    bracketSameLine: false,
+  bracketSpacing: true,
+  bracketSameLine: false,
 
-    arrowParens: "always",
-    endOfLine: "lf",
+  arrowParens: "always",
+  endOfLine: "lf",
 
-    proseWrap: "preserve",
+  proseWrap: "preserve",
 };

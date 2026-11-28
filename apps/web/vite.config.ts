@@ -1,20 +1,21 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import babel from 'vite-plugin-babel';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from "node:url";
+
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import babel from "vite-plugin-babel";
 
 const extensions = [
-  '.web.tsx',
-  '.web.ts',
-  '.web.jsx',
-  '.web.js',
-  '.mjs',
-  '.js',
-  '.mts',
-  '.ts',
-  '.jsx',
-  '.tsx',
-  '.json',
+  ".web.tsx",
+  ".web.ts",
+  ".web.jsx",
+  ".web.js",
+  ".mjs",
+  ".js",
+  ".mts",
+  ".ts",
+  ".jsx",
+  ".tsx",
+  ".json",
 ];
 
 export default defineConfig({
@@ -28,16 +29,17 @@ export default defineConfig({
       ],
       filter: /\.[cm]?[jt]sx?$/,
       babelConfig: {
-        configFile: fileURLToPath(
-            new URL('./babel.config.js', import.meta.url)
-        ),
+        configFile: fileURLToPath(new URL("./babel.config.js", import.meta.url)),
         babelrc: false,
       },
     }),
   ],
   resolve: {
     extensions,
-    dedupe: ['react', 'react-dom'],
+    dedupe: ["react", "react-dom"],
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
   },
   optimizeDeps: {
     rolldownOptions: {

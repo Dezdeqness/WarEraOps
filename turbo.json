@@ -1,88 +1,88 @@
 {
-    "$schema": "https://turbo.build/schema.json",
-    "ui": "tui",
-    "concurrency": "20",
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "concurrency": "20",
 
-    "globalDependencies": [
-        "eslint.config.mjs",
-        "prettier.config.mjs",
-        ".prettierignore",
-        ".editorconfig",
-        "tsconfig.base.json"
-    ],
+  "globalDependencies": [
+    "eslint.config.mjs",
+    "prettier.config.mjs",
+    ".prettierignore",
+    ".editorconfig",
+    "tsconfig.base.json"
+  ],
 
-    "globalPassThroughEnv": [
-        "GRADLE_USER_HOME",
-        "GRADLE_OPTS",
-        "JAVA_HOME",
-        "JAVA_OPTS",
-        "ANDROID_HOME",
-        "ANDROID_SDK_ROOT",
-        "ANDROID_USER_HOME"
-    ],
+  "globalPassThroughEnv": [
+    "GRADLE_USER_HOME",
+    "GRADLE_OPTS",
+    "JAVA_HOME",
+    "JAVA_OPTS",
+    "ANDROID_HOME",
+    "ANDROID_SDK_ROOT",
+    "ANDROID_USER_HOME"
+  ],
 
-    "tasks": {
-        "@app/web#dev": {
-            "cache": false,
-            "persistent": true,
-            "interactive": false
-        },
+  "tasks": {
+    "@app/web#dev": {
+      "cache": false,
+      "persistent": true,
+      "interactive": false
+    },
 
-        "@app/mobile#dev": {
-            "cache": false,
-            "persistent": true,
-            "interactive": true
-        },
+    "@app/mobile#dev": {
+      "cache": false,
+      "persistent": true,
+      "interactive": true
+    },
 
-        "@app/mobile#metro": {
-            "cache": false,
-            "persistent": true,
-            "interactive": true
-        },
+    "@app/mobile#metro": {
+      "cache": false,
+      "persistent": true,
+      "interactive": true
+    },
 
-        "build": {
-            "dependsOn": ["^build"],
-            "outputs": ["dist/**"]
-        },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
 
-        "lint": {
-            "outputs": []
-        },
+    "lint": {
+      "outputs": []
+    },
 
-        "lint:fix": {
-            "cache": false
-        },
+    "lint:fix": {
+      "cache": false
+    },
 
-        "format": {
-            "cache": false
-        },
+    "format": {
+      "cache": false
+    },
 
-        "format:check": {
-            "outputs": []
-        },
+    "format:check": {
+      "outputs": []
+    },
 
-        "//#lint:root": {
-            "cache": false
-        },
+    "//#lint:root": {
+      "cache": false
+    },
 
-        "//#format:root:check": {
-            "cache": false
-        },
-        "typecheck": {
-            "dependsOn": ["^typecheck"],
-            "outputs": []
-        },
-        "typecheck:watch": {
-            "cache": false,
-            "persistent": true,
-            "interactive": false
-        },
+    "//#format:root:check": {
+      "cache": false
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": []
+    },
+    "typecheck:watch": {
+      "cache": false,
+      "persistent": true,
+      "interactive": false
+    },
 
-        "//#lint:staged": {
-            "cache": false,
-            "persistent": false,
-            "interactive": false,
-            "outputs": []
-        }
+    "//#lint:staged": {
+      "cache": false,
+      "persistent": false,
+      "interactive": false,
+      "outputs": []
     }
+  }
 }
