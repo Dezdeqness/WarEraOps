@@ -1,4 +1,4 @@
-import { App } from "@shared/ui";
+import { App } from "@pages/root";
 import React from "react";
 import ReactTestRenderer from "react-test-renderer";
 

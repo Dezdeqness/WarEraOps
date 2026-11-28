@@ -19,3 +19,6 @@ package-lock.json
 **/*.generated.ts
 **/*.min.js
 **/*.min.css
+
+turbo/generators/templates/**
+turbo/generators/templates/common/**

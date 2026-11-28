@@ -1,5 +1,6 @@
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
+import importPlugin from "eslint-plugin-import";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
@@ -27,8 +28,23 @@ export default [
   js.configs.recommended,
 
   ...tseslint.configs.recommended,
+
+  {
+    plugins: {
+      import: importPlugin,
+    },
+
+    settings: {
+      "import/resolver": {
+        typescript: true,
+        node: true,
+      },
+    },
+  },
+
   {
     files: ["apps/**/*.{js,jsx,ts,tsx}", "packages/**/*.{js,jsx,ts,tsx}"],
+
     rules: {
       "no-restricted-imports": [
         "error",
@@ -45,7 +61,54 @@ export default [
   },
 
   {
-    files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"],
+    files: [
+      "apps/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
+      "packages/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
+    ],
+
+    rules: {
+      "import/no-extraneous-dependencies": [
+        "error",
+        {
+          devDependencies: false,
+          optionalDependencies: false,
+          peerDependencies: true,
+          includeTypes: true,
+          includeInternal: true,
+        },
+      ],
+    },
+  },
+
+  {
+    files: [
+      "**/__tests__/**/*.{js,jsx,ts,tsx}",
+      "**/*.test.{js,jsx,ts,tsx}",
+      "**/*.spec.{js,jsx,ts,tsx}",
+      "**/*.stories.{js,jsx,ts,tsx}",
+      "**/*.config.{js,mjs,cjs,ts,mts,cts}",
+      "**/*.config.*.{js,mjs,cjs,ts,mts,cts}",
+      "**/.storybook/**/*.{js,jsx,ts,tsx,mjs,cjs}",
+      "scripts/**/*.{js,mjs,cjs,ts,mts,cts}",
+      "turbo/generators/**/*.ts",
+    ],
+
+    rules: {
+      "import/no-extraneous-dependencies": [
+        "error",
+        {
+          devDependencies: true,
+          optionalDependencies: false,
+          peerDependencies: true,
+          includeTypes: true,
+          includeInternal: true,
+        },
+      ],
+    },
+  },
+
+  {
+    files: ["**/*.{js,mjs,cjs,ts,jsx,tsx,mts,cts}"],
 
     languageOptions: {
       ecmaVersion: "latest",
@@ -60,7 +123,9 @@ export default [
       "no-debugger": "error",
       "no-var": "error",
       "prefer-const": "error",
+
       eqeqeq: ["error", "always"],
+
       "no-console": [
         "warn",
         {
@@ -88,7 +153,7 @@ export default [
   },
 
   {
-    files: ["**/*.{ts,tsx}"],
+    files: ["**/*.{ts,tsx,mts,cts}"],
 
     rules: {
       "@typescript-eslint/no-unused-vars": "off",
@@ -192,9 +257,10 @@ export default [
 
   {
     files: [
-      "scripts/**/*.{js,mjs,cjs,ts}",
-      "**/*.config.{js,mjs,cjs,ts}",
-      "**/*.config.*.{js,mjs,cjs,ts}",
+      "scripts/**/*.{js,mjs,cjs,ts,mts,cts}",
+      "turbo/generators/**/*.ts",
+      "**/*.config.{js,mjs,cjs,ts,mts,cts}",
+      "**/*.config.*.{js,mjs,cjs,ts,mts,cts}",
     ],
 
     languageOptions: {
