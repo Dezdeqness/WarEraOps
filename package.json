@@ -5,8 +5,13 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "packages/*",
-    "tooling/*"
+    "packages/pages/*",
+    "packages/widgets/*",
+    "packages/features/*",
+    "packages/entities/*",
+    "packages/shared/*",
+    "packages/shared/ui/*",
+    "packages/shared/lib/*"
   ],
   "scripts": {
     "dev": "turbo run dev metro typecheck:watch --ui=tui --concurrency=20",
@@ -29,12 +34,15 @@
     "lint:staged": "lint-staged",
     "check:staged": "turbo run lint:staged",
     "prepare": "husky",
-    "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose"
+    "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
+    "generate": "turbo gen fsd"
   },
   "devDependencies": {
     "@clack/prompts": "1.9.0",
     "@commitlint/cli": "20.5.3",
     "@eslint/js": "9.39.5",
+    "@turbo/gen": "2.11.13",
+    "@types/node": "^26.6.11",
     "babel-plugin-module-resolver": "5.0.3",
     "eslint": "9.39.5",
     "eslint-config-prettier": "10.1.9",

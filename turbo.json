@@ -8,7 +8,8 @@
     "prettier.config.mjs",
     ".prettierignore",
     ".editorconfig",
-    "tsconfig.base.json"
+    "tsconfig.base.json",
+    "tsconfig.package.json"
   ],
 
   "globalPassThroughEnv": [
