@@ -1,16 +1,21 @@
 {
   "name": "warera-ops",
   "version": "1.0.0",
+  "packageManager": "npm@10.8.2",
   "private": true,
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "web": "npm run dev -w apps/web",
-    "web:build": "npm run build -w apps/web",
-    "mobile": "npm run start -w apps/mobile",
-    "android": "npm run android -w apps/mobile",
-    "ios": "npm run ios -w apps/mobile"
+    "dev": "turbo run dev metro typecheck:watch --ui=tui --concurrency=20",
+    "dev:web": "turbo run dev --filter=web",
+    "dev:mobile": "turbo run dev metro --filter=mobile",
+    "typecheck": "tsc --noEmit",
+    "typecheck:watch": "tsc --noEmit --watch"
+  },
+  "devDependencies": {
+    "@clack/prompts": "1.9.0",
+    "turbo": "2.11.13"
   }
 }

@@ -120,3 +120,6 @@ $RECYCLE.BIN/
 # Miscellaneous
 *.bak
 *.orig
+
+# Turborepo
+.turbo/

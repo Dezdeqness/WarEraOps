@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 const dev = process.env.NODE_ENV !== 'production';
 
 const config = {
+    sourceMaps: true,
     parserOpts: {
         plugins: ['typescript', 'jsx'],
     },
