@@ -1,42 +1,88 @@
 {
-  "$schema": "https://turbo.build/schema.json",
-  "ui": "tui",
-  "globalPassThroughEnv": [
-    "GRADLE_USER_HOME",
-    "GRADLE_OPTS",
-    "JAVA_HOME",
-    "JAVA_OPTS",
-    "ANDROID_HOME",
-    "ANDROID_SDK_ROOT",
-    "ANDROID_USER_HOME"
-  ],
-  "tasks": {
-    "@app/mobile#dev": {
-      "cache": false,
-      "persistent": true,
-      "interactive": true
-    },
-    "@app/mobile#metro": {
-      "cache": false,
-      "persistent": true,
-      "interactive": true
-    },
-    "@app/web#dev": {
-      "cache": false,
-      "persistent": true
-    },
-    "//#typecheck:watch": {
-      "cache": false,
-      "persistent": true,
-      "interactive": false
-    },
-    "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
-    },
-    "typecheck": {
-      "dependsOn": ["^typecheck"],
-      "outputs": []
+    "$schema": "https://turbo.build/schema.json",
+    "ui": "tui",
+    "concurrency": "20",
+
+    "globalDependencies": [
+        "eslint.config.mjs",
+        "prettier.config.mjs",
+        ".prettierignore",
+        ".editorconfig",
+        "tsconfig.base.json"
+    ],
+
+    "globalPassThroughEnv": [
+        "GRADLE_USER_HOME",
+        "GRADLE_OPTS",
+        "JAVA_HOME",
+        "JAVA_OPTS",
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME"
+    ],
+
+    "tasks": {
+        "@app/web#dev": {
+            "cache": false,
+            "persistent": true,
+            "interactive": false
+        },
+
+        "@app/mobile#dev": {
+            "cache": false,
+            "persistent": true,
+            "interactive": true
+        },
+
+        "@app/mobile#metro": {
+            "cache": false,
+            "persistent": true,
+            "interactive": true
+        },
+
+        "build": {
+            "dependsOn": ["^build"],
+            "outputs": ["dist/**"]
+        },
+
+        "lint": {
+            "outputs": []
+        },
+
+        "lint:fix": {
+            "cache": false
+        },
+
+        "format": {
+            "cache": false
+        },
+
+        "format:check": {
+            "outputs": []
+        },
+
+        "//#lint:root": {
+            "cache": false
+        },
+
+        "//#format:root:check": {
+            "cache": false
+        },
+        "typecheck": {
+            "dependsOn": ["^typecheck"],
+            "outputs": []
+        },
+        "typecheck:watch": {
+            "cache": false,
+            "persistent": true,
+            "interactive": false
+        },
+
+        "//#lint:staged": {
+            "cache": false,
+            "persistent": false,
+            "interactive": false,
+            "outputs": []
+        }
     }
-  }
 }
