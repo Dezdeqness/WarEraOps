@@ -1,50 +1,73 @@
-import { useState } from "react";
+import {
+  fetchMilitaryUnits,
+  selectMilitaryUnits,
+  selectMuError,
+  selectMuStatus,
+} from "@entities/mu";
+import { useEffect } from "react";
 import { css, html } from "react-strict-dom";
 
-export function App() {
-  const [count, setCount] = useState(0);
+import { AppProviders } from "./providers/AppProviders";
+import { useAppDispatch, useAppSelector } from "./store/hooks";
+import type { AppStore } from "./store/types";
+
+interface AppProps {
+  store: AppStore;
+}
+
+export function App({ store }: AppProps) {
+  return (
+    <AppProviders store={store}>
+      <AppContent />
+    </AppProviders>
+  );
+}
+
+function AppContent() {
+  const dispatch = useAppDispatch();
+
+  const units = useAppSelector(selectMilitaryUnits);
+  const status = useAppSelector(selectMuStatus);
+  const error = useAppSelector(selectMuError);
+
+  useEffect(() => {
+    const request = dispatch(fetchMilitaryUnits());
+
+    return () => {
+      request.abort();
+    };
+  }, [dispatch]);
 
   return (
-    <html.div data-layoutconformance="strict" style={styles.container}>
-      <html.h1 style={styles.title}>WarEra Ops</html.h1>
+    <html.div style={styles.container}>
+      <html.h1 style={styles.title}>Choose a military unit</html.h1>
 
-      <html.span style={styles.text}>Counter: {count}</html.span>
+      {status === "loading" && <html.div>loading...</html.div>}
 
-      <html.button style={styles.button} onClick={() => setCount((v) => v + 1)}>
-        <html.span style={styles.buttonText}>Increment</html.span>
-      </html.button>
+      {status === "error" && <html.div>{error}</html.div>}
+
+      {units.map((unit) => (
+        <html.div key={unit.id} style={styles.item}>
+          {unit.name} - {unit.members}
+        </html.div>
+      ))}
     </html.div>
   );
 }
 
 const styles = css.create({
   container: {
-    flex: 1,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#121212",
-    padding: 24,
-    gap: 16,
+    padding: 16,
+    gap: 12,
   },
   title: {
-    fontSize: 32,
-    color: "#ffffff",
-    fontWeight: "bold",
+    fontSize: 24,
+    fontWeight: "700",
   },
-  text: {
-    fontSize: 18,
-    color: "#cccccc",
-  },
-  button: {
-    backgroundColor: "#6750a4",
-    paddingBlock: 12,
-    paddingInline: 24,
+  item: {
+    padding: 12,
     borderRadius: 8,
-  },
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
+    backgroundColor: "#161b22",
+    color: "#e6edf3",
   },
 });

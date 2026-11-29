@@ -14,5 +14,11 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@entities/mu": "*",
+    "@shared/api": "*",
+    "@reduxjs/toolkit": "*",
+    "react-redux": "*"
   }
 }

@@ -12,6 +12,8 @@ export const selectMilitaryUnits = (state: State) => state.mu.data;
 
 export const selectMuError = (state: State) => state.mu.error;
 
+export const selectMuStatus = (state: State) => state.mu.status;
+
 export const selectMuLoading = (state: State) => state.mu.status === "loading";
 
 export const selectMuUpdatedAt = (state: State) => state.mu.updatedAt;
