@@ -48,7 +48,9 @@ function AppContent() {
 
       {units.map((unit) => (
         <html.div key={unit.id} style={styles.item}>
-          {unit.name} - {unit.members}
+          <html.span style={styles.itemText}>
+            {unit.name} - {unit.members}
+          </html.span>
         </html.div>
       ))}
     </html.div>
@@ -69,5 +71,10 @@ const styles = css.create({
     borderRadius: 8,
     backgroundColor: "#161b22",
     color: "#e6edf3",
+  },
+  itemText: {
+    color: "#e6edf3",
+    fontSize: 16,
+    fontWeight: "500",
   },
 });

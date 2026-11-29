@@ -1,3 +1,5 @@
+const path = require("node:path");
+
 module.exports = {
   presets: [
     "module:@react-native/babel-preset",
@@ -14,7 +16,7 @@ module.exports = {
       {
         cwd: __dirname,
         alias: {
-          "@": "./",
+          "@": path.resolve(__dirname, "src"),
         },
       },
     ],

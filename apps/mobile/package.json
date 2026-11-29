@@ -12,10 +12,12 @@
     "test": "jest"
   },
   "dependencies": {
-    "@pages/root": "1.0.0",
+    "@pages/root": "*",
     "@react-native/new-app-screen": "0.88.1",
+    "@shared/api": "*",
     "react": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-config": "1.7.2",
     "react-native-safe-area-context": "5.11.1"
   },
   "devDependencies": {

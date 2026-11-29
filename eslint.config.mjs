@@ -63,7 +63,7 @@ export default [
           optionalDependencies: false,
           peerDependencies: true,
           includeTypes: true,
-          includeInternal: true,
+          includeInternal: false,
         },
       ],
     },
