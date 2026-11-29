@@ -89,7 +89,7 @@ export default [
       "**/*.config.{js,mjs,cjs,ts,mts,cts}",
       "**/*.config.*.{js,mjs,cjs,ts,mts,cts}",
       "**/.storybook/**/*.{js,jsx,ts,tsx,mjs,cjs}",
-      "scripts/**/*.{js,mjs,cjs,ts,mts,cts}",
+      "**/scripts/**/*.{js,mjs,cjs,ts,mts,cts}",
       "turbo/generators/**/*.ts",
     ],
 
@@ -257,7 +257,7 @@ export default [
 
   {
     files: [
-      "scripts/**/*.{js,mjs,cjs,ts,mts,cts}",
+      "**/scripts/**/*.{js,mjs,cjs,ts,mts,cts}",
       "turbo/generators/**/*.ts",
       "**/*.config.{js,mjs,cjs,ts,mts,cts}",
       "**/*.config.*.{js,mjs,cjs,ts,mts,cts}",
