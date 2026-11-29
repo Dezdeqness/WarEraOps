@@ -47,6 +47,13 @@ export const FSD_PACKAGES = {
     scope: "shared",
     template: "lib",
   },
+
+  config: {
+    label: "Config",
+    directory: "packages/shared/config",
+    scope: "config",
+    template: "lib",
+  },
 } as const;
 
 export type FsdPackageType = keyof typeof FSD_PACKAGES;

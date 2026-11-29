@@ -43,24 +43,6 @@ export default [
   },
 
   {
-    files: ["apps/**/*.{js,jsx,ts,tsx}", "packages/**/*.{js,jsx,ts,tsx}"],
-
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["..", "../**"],
-              message: "Use path aliases instead of parent relative imports.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-
-  {
     files: ["**/scripts/**/*.{js,mjs,cjs,ts,mts,cts}"],
     rules: {
       "no-restricted-imports": "off",

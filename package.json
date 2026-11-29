@@ -11,7 +11,8 @@
     "packages/entities/*",
     "packages/shared/*",
     "packages/shared/ui/*",
-    "packages/shared/lib/*"
+    "packages/shared/lib/*",
+    "packages/shared/config/*"
   ],
   "scripts": {
     "dev": "turbo run dev metro typecheck:watch --ui=tui --concurrency=20",
