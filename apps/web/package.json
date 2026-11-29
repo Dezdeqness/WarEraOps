@@ -11,7 +11,8 @@
     "typecheck:watch": "tsc --noEmit --watch -p tsconfig.app.json"
   },
   "dependencies": {
-    "@pages/root": "1.0.0",
+    "@pages/root": "*",
+    "@shared/api": "*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-strict-dom": "0.0.55"
