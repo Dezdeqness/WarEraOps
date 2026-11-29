@@ -36,7 +36,8 @@
     "prepare": "husky",
     "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
     "generate": "turbo gen fsd",
-    "api:generate": "npm run generate -w @shared/api"
+    "api:generate": "npm run generate -w @shared/api",
+    "api:smoke": "npm run smoke -w @shared/api"
   },
   "devDependencies": {
     "@clack/prompts": "1.9.0",

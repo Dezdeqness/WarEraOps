@@ -61,6 +61,13 @@ export default [
   },
 
   {
+    files: ["**/scripts/**/*.{js,mjs,cjs,ts,mts,cts}"],
+    rules: {
+      "no-restricted-imports": "off",
+    },
+  },
+
+  {
     files: [
       "apps/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
       "packages/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
