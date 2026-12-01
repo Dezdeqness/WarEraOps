@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import babel from "vite-plugin-babel";
 
+import { rsdHmr } from "./config/rsd-hmr.ts";
+
 const extensions = [
   ".web.tsx",
   ".web.ts",
@@ -37,6 +39,7 @@ export default defineConfig({
         babelrc: false,
       },
     }),
+    rsdHmr(),
   ],
   resolve: {
     extensions,
