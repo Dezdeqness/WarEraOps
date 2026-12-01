@@ -17,8 +17,9 @@
   },
   "dependencies": {
     "@entities/mu": "*",
-    "@shared/api": "*",
+    "@pages/select-mu": "*",
     "@reduxjs/toolkit": "*",
+    "@shared/api": "*",
     "react-redux": "*"
   }
 }

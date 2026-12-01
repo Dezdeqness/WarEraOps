@@ -25,3 +25,7 @@ export const selectActiveMilitaryUnits = createSelector([selectMilitaryUnits], (
 export const selectInActiveMilitaryUnits = createSelector([selectMilitaryUnits], (units) =>
   units.filter((unit) => !unit.active),
 );
+
+export const selectSortedMilitaryUnits = createSelector([selectMilitaryUnits], (units) =>
+  [...units].sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name)),
+);

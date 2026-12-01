@@ -4,8 +4,8 @@ import {
   selectMuError,
   selectMuStatus,
 } from "@entities/mu";
-import { useEffect } from "react";
-import { css, html } from "react-strict-dom";
+import { SelectMuPage } from "@pages/select-mu";
+import { useEffect, useState } from "react";
 
 import { AppProviders } from "./providers/AppProviders";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
@@ -30,6 +30,8 @@ function AppContent() {
   const status = useAppSelector(selectMuStatus);
   const error = useAppSelector(selectMuError);
 
+  const [selectedMuId, setSelectedMuId] = useState<string>();
+
   useEffect(() => {
     const request = dispatch(fetchMilitaryUnits());
 
@@ -39,42 +41,15 @@ function AppContent() {
   }, [dispatch]);
 
   return (
-    <html.div style={styles.container}>
-      <html.h1 style={styles.title}>Choose a military unit</html.h1>
-
-      {status === "loading" && <html.div>loading...</html.div>}
-
-      {status === "error" && <html.div>{error}</html.div>}
-
-      {units.map((unit) => (
-        <html.div key={unit.id} style={styles.item}>
-          <html.span style={styles.itemText}>
-            {unit.name} - {unit.members}
-          </html.span>
-        </html.div>
-      ))}
-    </html.div>
+    <SelectMuPage
+      units={units}
+      loading={status === "idle" || status === "loading"}
+      error={error}
+      selectedMuId={selectedMuId}
+      onSelect={setSelectedMuId}
+      onRetry={() => {
+        dispatch(fetchMilitaryUnits());
+      }}
+    />
   );
 }
-
-const styles = css.create({
-  container: {
-    padding: 16,
-    gap: 12,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-  },
-  item: {
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: "#161b22",
-    color: "#e6edf3",
-  },
-  itemText: {
-    color: "#e6edf3",
-    fontSize: 16,
-    fontWeight: "500",
-  },
-});
