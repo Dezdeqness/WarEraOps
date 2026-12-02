@@ -95,11 +95,9 @@ const styles = css.create({
   avatar: {
     width: {
       default: 64,
-      "@media (min-width: 560px)": 46,
     },
     height: {
       default: 64,
-      "@media (min-width: 560px)": 46,
     },
     flexGrow: 0,
     flexShrink: 0,

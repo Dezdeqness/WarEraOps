@@ -59,7 +59,7 @@ const styles = css.create({
     minHeight: 0,
     alignSelf: "center",
     width: "100%",
-    maxWidth: 1000,
+    maxWidth: 1120,
     padding: 16,
     gap: 24,
     boxSizing: "border-box",
