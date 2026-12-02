@@ -93,12 +93,8 @@ const styles = css.create({
     transform: "scale(0.98)",
   },
   avatar: {
-    width: {
-      default: 64,
-    },
-    height: {
-      default: 64,
-    },
+    width: 64,
+    height: 64,
     flexGrow: 0,
     flexShrink: 0,
     borderRadius: 14,
