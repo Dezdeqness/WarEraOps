@@ -4,8 +4,9 @@ import {
   selectMuError,
   selectMuStatus,
 } from "@entities/mu";
+import { initializeUserPreferences, selectMu, selectSelectedMuId } from "@entities/preferences";
 import { SelectMuPage } from "@pages/select-mu";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { AppProviders } from "./providers/AppProviders";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
@@ -30,9 +31,11 @@ function AppContent() {
   const status = useAppSelector(selectMuStatus);
   const error = useAppSelector(selectMuError);
 
-  const [selectedMuId, setSelectedMuId] = useState<string>();
+  const selectedMuId = useAppSelector(selectSelectedMuId);
 
   useEffect(() => {
+    dispatch(initializeUserPreferences());
+
     const request = dispatch(fetchMilitaryUnits());
 
     return () => {
@@ -45,8 +48,10 @@ function AppContent() {
       units={units}
       loading={status === "idle" || status === "loading"}
       error={error}
-      selectedMuId={selectedMuId}
-      onSelect={setSelectedMuId}
+      selectedMuId={selectedMuId ?? undefined}
+      onSelect={(id) => {
+        dispatch(selectMu(id));
+      }}
       onRetry={() => {
         dispatch(fetchMilitaryUnits());
       }}
