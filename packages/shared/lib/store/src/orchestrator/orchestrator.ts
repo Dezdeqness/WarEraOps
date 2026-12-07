@@ -94,11 +94,11 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
   }
 
   function cancelRequest(entry: StoreEntry<TContext, TScope>): void {
+    entry.version += 1;
+
     if (!entry.controller || entry.controller.signal.aborted) {
       return;
     }
-
-    entry.version += 1;
 
     entry.controller.abort();
 
@@ -118,24 +118,9 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
       return;
     }
 
-    if (!canExecute(entry)) {
-      throw new Error(`Store "${id}" execution is suspended`);
-    }
-
-    const version = entry.version;
-
-    await initializeDependencies(entry);
-
-    if (stores.get(id) !== entry || entry.version !== version || !canExecute(entry)) {
-      throw new Error(`Store "${id}" initialization interrupted`);
-    }
-
-    if (entry.state.initialized) {
-      return;
-    }
-
     await execute(id, "initialize");
   }
+
   function getContext(): Readonly<TContext> {
     return context;
   }
@@ -161,7 +146,13 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
 
     const entry = getEntry(id);
 
+    if (entry.state.active) {
+      return;
+    }
+
     entry.state.active = true;
+
+    scheduleNext(entry, !isFresh(entry));
   }
 
   function deactivate(id: string): void {
@@ -189,7 +180,15 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
   function activateScope(scope: TScope): void {
     assertNotDisposed();
 
+    if (getScopeStatus(scope) === "active") {
+      return;
+    }
+
     scopes.set(scope, "active");
+
+    for (const entry of getScopeEntries(scope)) {
+      resumeEntry(entry);
+    }
   }
 
   function resumeScope(scope: TScope): void {
@@ -200,6 +199,10 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
     }
 
     scopes.set(scope, "active");
+
+    for (const entry of getScopeEntries(scope)) {
+      resumeEntry(entry);
+    }
   }
 
   function pauseScope(scope: TScope): void {
@@ -288,24 +291,7 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
 
     const entry = getEntry(id);
 
-    if (!entry.state.initialized) {
-      await initializeStore(id);
-      return;
-    }
-
-    if (!canExecute(entry)) {
-      throw new Error(`Store "${id}" execution is suspended`);
-    }
-
-    const version = entry.version;
-
-    await initializeDependencies(entry);
-
-    if (stores.get(id) !== entry || entry.version !== version || !canExecute(entry)) {
-      throw new Error(`Store "${id}" refresh interrupted`);
-    }
-
-    await execute(id, "refresh");
+    await execute(id, entry.state.initialized ? "refresh" : "initialize");
   }
 
   async function ensure(id: string): Promise<void> {
@@ -313,7 +299,7 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
 
     const entry = getEntry(id);
 
-    if (entry.pending) {
+    if (entry.pending && !entry.controller?.signal.aborted) {
       await entry.pending;
       return;
     }
@@ -359,6 +345,8 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
     }
 
     status = "running";
+
+    resumePolling();
   }
 
   function pause(): void {
@@ -385,6 +373,8 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
     }
 
     status = "running";
+
+    resumePolling();
   }
 
   function stop(): void {
@@ -414,18 +404,34 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
     scopes.clear();
   }
 
-  function execute(id: string, mode: "initialize" | "refresh"): Promise<void> {
+  async function execute(id: string, mode: "initialize" | "refresh"): Promise<void> {
     assertNotDisposed();
 
     const entry = getEntry(id);
+    const { registration } = entry;
+
     if (!canExecute(entry)) {
-      return Promise.reject(new Error(`Store "${id}" execution is suspended`));
+      throw new Error(`Store "${id}" execution is suspended`);
     }
 
-    const { registration, state } = entry;
+    const initialVersion = entry.version;
 
-    if (entry.pending) {
+    await waitForCancelledRequest(entry);
+
+    if (stores.get(id) !== entry || !canExecute(entry)) {
+      throw new Error(`Store "${id}" execution interrupted`);
+    }
+
+    if (entry.pending && !entry.controller?.signal.aborted) {
       return entry.pending;
+    }
+
+    if (entry.version !== initialVersion || entry.pending) {
+      throw new Error(`Store "${id}" execution interrupted`);
+    }
+
+    if (mode === "initialize" && entry.state.initialized) {
+      return;
     }
 
     const handler =
@@ -434,8 +440,10 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
         : registration.refresh;
 
     if (!handler) {
-      return Promise.reject(new Error(`Store "${id}" does not support ${mode}`));
+      throw new Error(`Store "${id}" does not support ${mode}`);
     }
+
+    scheduler.cancel(id);
 
     const controller = new AbortController();
     const version = ++entry.version;
@@ -443,45 +451,58 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
 
     entry.controller = controller;
 
-    state.status = mode === "initialize" ? "initializing" : "refreshing";
+    entry.state.status = mode === "initialize" ? "initializing" : "refreshing";
 
-    state.error = null;
+    entry.state.error = null;
 
-    const isCurrent = () =>
-      stores.get(id) === entry && entry.version === version && !controller.signal.aborted;
+    function isCurrent(): boolean {
+      return stores.get(id) === entry && entry.version === version && !controller.signal.aborted;
+    }
+
+    function assertCurrent(): void {
+      if (!isCurrent() || !canExecute(entry)) {
+        throw new Error(`Store "${id}" execution interrupted`);
+      }
+    }
 
     const request = Promise.resolve()
       .then(async () => {
-        if (controller.signal.aborted) {
-          throw new Error(`Store "${id}" request aborted`);
-        }
+        assertCurrent();
+
+        await initializeDependencies(entry);
+
+        assertCurrent();
 
         await handler({
           signal: controller.signal,
           context: requestContext,
         });
 
-        if (!isCurrent()) {
-          return;
-        }
+        assertCurrent();
 
-        state.initialized = true;
-        state.status = "ready";
-        state.lastUpdatedAt = Date.now();
-        state.error = null;
+        entry.state.initialized = true;
+        entry.state.status = "ready";
+        entry.state.lastUpdatedAt = Date.now();
+        entry.state.error = null;
       })
       .catch((error: unknown) => {
         if (isCurrent()) {
-          state.status = "error";
-          state.error = error;
+          entry.state.status = "error";
+          entry.state.error = error;
         }
 
         throw error;
       })
       .finally(() => {
-        if (entry.controller === controller) {
-          entry.controller = null;
-          entry.pending = null;
+        if (entry.controller !== controller) {
+          return;
+        }
+
+        entry.controller = null;
+        entry.pending = null;
+
+        if (stores.get(id) === entry) {
+          scheduleNext(entry);
         }
       });
 
@@ -535,6 +556,93 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
 
     for (const id of stores.keys()) {
       visit(id, []);
+    }
+  }
+
+  function canPoll(entry: StoreEntry<TContext, TScope>): boolean {
+    return (
+      status === "running" &&
+      entry.state.active &&
+      entry.registration.strategy.type === "polling" &&
+      canExecute(entry)
+    );
+  }
+
+  function scheduleNext(entry: StoreEntry<TContext, TScope>, immediate = false): void {
+    const { id, strategy } = entry.registration;
+
+    if (stores.get(id) !== entry) {
+      return;
+    }
+
+    scheduler.cancel(id);
+
+    if (!canPoll(entry) || strategy.type !== "polling" || entry.pending) {
+      return;
+    }
+
+    scheduler.schedule(id, immediate ? 0 : strategy.interval, () => {
+      if (stores.get(id) !== entry || !canPoll(entry)) {
+        return;
+      }
+
+      void refresh(id).catch(() => {
+        if (stores.get(id) === entry && canPoll(entry) && !entry.pending && !scheduler.has(id)) {
+          scheduleNext(entry);
+        }
+      });
+    });
+  }
+
+  function resumeEntry(entry: StoreEntry<TContext, TScope>): void {
+    const { strategy } = entry.registration;
+
+    if (strategy.type !== "polling" || !canPoll(entry)) {
+      return;
+    }
+
+    const immediate = !isFresh(entry) || strategy.refreshOnResume === true;
+
+    const pending = entry.pending;
+
+    if (pending) {
+      const version = entry.version;
+
+      const resumeAfterRequest = () => {
+        if (
+          stores.get(entry.registration.id) === entry &&
+          entry.version === version &&
+          canPoll(entry)
+        ) {
+          scheduleNext(entry, immediate);
+        }
+      };
+
+      void pending.then(resumeAfterRequest, resumeAfterRequest);
+
+      return;
+    }
+
+    scheduleNext(entry, immediate);
+  }
+
+  function resumePolling(): void {
+    for (const entry of stores.values()) {
+      resumeEntry(entry);
+    }
+  }
+
+  async function waitForCancelledRequest(entry: StoreEntry<TContext, TScope>): Promise<void> {
+    const pending = entry.pending;
+
+    if (!pending || !entry.controller?.signal.aborted) {
+      return;
+    }
+
+    try {
+      await pending;
+    } catch {
+      // Intentionally ignored
     }
   }
 
