@@ -18,6 +18,7 @@
   "dependencies": {
     "@entities/mu": "*",
     "@entities/preferences": "*",
+    "@lib/store": "*",
     "@pages/select-mu": "*",
     "@reduxjs/toolkit": "*",
     "@shared/api": "*",
