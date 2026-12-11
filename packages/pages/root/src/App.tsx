@@ -8,17 +8,17 @@ import { initializeUserPreferences, selectMu, selectSelectedMuId } from "@entiti
 import { SelectMuPage } from "@pages/select-mu";
 import { useEffect } from "react";
 
+import type { AppRuntime } from "./bootstrap/runtime";
 import { AppProviders } from "./providers/AppProviders";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
-import type { AppStore } from "./store/types";
 
 interface AppProps {
-  store: AppStore;
+  runtime: AppRuntime;
 }
 
-export function App({ store }: AppProps) {
+export function App({ runtime }: AppProps) {
   return (
-    <AppProviders store={store}>
+    <AppProviders runtime={runtime}>
       <AppContent />
     </AppProviders>
   );

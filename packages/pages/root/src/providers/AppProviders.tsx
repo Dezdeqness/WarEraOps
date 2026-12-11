@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 
-import type { AppStore } from "../store/types";
+import type { AppRuntime } from "../bootstrap/runtime";
+import { OrchestratorProvider } from "./orchestrator";
 
 interface AppProvidersProps {
-  store: AppStore;
+  runtime: AppRuntime;
   children: ReactNode;
 }
 
-export function AppProviders({ store, children }: AppProvidersProps) {
-  return <Provider store={store}>{children}</Provider>;
+export function AppProviders({ runtime, children }: AppProvidersProps) {
+  return (
+    <Provider store={runtime.store}>
+      <OrchestratorProvider orchestrator={runtime.orchestrator}>{children}</OrchestratorProvider>
+    </Provider>
+  );
 }
