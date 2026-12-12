@@ -9,6 +9,7 @@ interface SelectMuPageProps {
   selectedMuId?: string | undefined;
   onSelect: (id: string) => void;
   onRetry: () => void;
+  onCancel: () => void;
 }
 
 export function SelectMuPage({
@@ -18,10 +19,12 @@ export function SelectMuPage({
   selectedMuId,
   onSelect,
   onRetry,
+  onCancel,
 }: SelectMuPageProps) {
   return (
     <html.div style={styles.screen}>
       <html.div style={styles.content}>
+        <html.button onClick={onCancel}>Cancel</html.button>
         {loading && units.length === 0 ? (
           <html.span style={styles.message}>Loading military units...</html.span>
         ) : error && units.length === 0 ? (

@@ -23,6 +23,7 @@
     "@reduxjs/toolkit": "*",
     "@shared/api": "*",
     "react-redux": "*",
-    "@lib/lifecycle": "*"
+    "@lib/lifecycle": "*",
+    "@pages/main": "*"
   }
 }
