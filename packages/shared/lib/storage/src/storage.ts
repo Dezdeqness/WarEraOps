@@ -14,7 +14,7 @@ export const storage: Storage = {
       throw new Error(`Cannot serialize storage key: ${key}`);
     }
 
-    localStorage.setItem(key, serialized);
+    localStorage.setItem(PREFIX + key, serialized);
   },
   remove(key: string): void {
     localStorage.removeItem(key);

@@ -12,7 +12,9 @@ type UserPreferencesThunk = ThunkAction<void, State, unknown, UnknownAction>;
 
 export function initializeUserPreferences(): UserPreferencesThunk {
   return (dispatch) => {
-    dispatch(userPreferencesActions.initialize(getUserPreferences()));
+    const preferences = getUserPreferences();
+
+    dispatch(userPreferencesActions.initialize(preferences));
   };
 }
 
