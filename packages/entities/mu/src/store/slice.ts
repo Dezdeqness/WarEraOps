@@ -14,23 +14,38 @@ const slice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMilitaryUnits.pending, (state) => {
+      .addCase(fetchMilitaryUnits.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
         state.status = "loading";
         state.error = null;
       })
       .addCase(fetchMilitaryUnits.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) {
+          return;
+        }
+
         state.data = action.payload.data;
         state.updatedAt = action.payload.updatedAt;
         state.status = "success";
+        state.error = null;
+        state.requestId = null;
       })
       .addCase(fetchMilitaryUnits.rejected, (state, action) => {
-        state.status = action.meta.aborted
-          ? state.updatedAt === null
-            ? "idle"
-            : "success"
-          : "error";
+        if (state.requestId !== action.meta.requestId) {
+          return;
+        }
 
-        state.error = action.meta.aborted ? null : (action.error.message ?? "Unknown error");
+        state.requestId = null;
+
+        if (action.meta.aborted) {
+          state.status = state.updatedAt !== null ? "success" : "idle";
+          state.error = null;
+
+          return;
+        }
+
+        state.status = "error";
+        state.error = action.error.message ?? "Unknown error";
       });
   },
 });

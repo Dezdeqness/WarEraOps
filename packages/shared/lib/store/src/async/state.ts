@@ -6,5 +6,6 @@ export function initialAsyncState<T>(data: T): AsyncState<T> {
     status: "idle",
     error: null,
     updatedAt: null,
+    requestId: null,
   };
 }

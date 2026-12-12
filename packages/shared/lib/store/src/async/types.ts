@@ -5,4 +5,5 @@ export interface AsyncState<T> {
   status: AsyncStatus;
   error: string | null;
   updatedAt: number | null;
+  requestId: string | null;
 }
