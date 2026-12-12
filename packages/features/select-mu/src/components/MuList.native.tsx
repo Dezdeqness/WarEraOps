@@ -14,6 +14,7 @@ export function MuList({ units, selectedMuId, onSelect }: MuListProps) {
       contentContainerStyle={styles.content}
       ItemSeparatorComponent={Separator}
       showsVerticalScrollIndicator={false}
+      nestedScrollEnabled={true}
       renderItem={({ item }) => (
         <MuCard unit={item} selected={selectedMuId === item.id} onSelect={onSelect} />
       )}

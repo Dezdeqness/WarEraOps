@@ -7,6 +7,10 @@ export type RouteArguments<
   TRoute extends RouteName<TRoutes>,
 > = undefined extends TRoutes[TRoute] ? [params?: TRoutes[TRoute]] : [params: TRoutes[TRoute]];
 
+export type NavigationArguments<TRoutes extends RouteMap> = {
+  [TRoute in RouteName<TRoutes>]: [route: TRoute, ...args: RouteArguments<TRoutes, TRoute>];
+}[RouteName<TRoutes>];
+
 export type NavigationRoute<TRoutes extends RouteMap> = {
   [TRoute in RouteName<TRoutes>]: {
     name: TRoute;
@@ -15,15 +19,9 @@ export type NavigationRoute<TRoutes extends RouteMap> = {
 }[RouteName<TRoutes>];
 
 export interface Navigation<TRoutes extends RouteMap> {
-  navigate<TRoute extends RouteName<TRoutes>>(
-    route: TRoute,
-    ...args: RouteArguments<TRoutes, TRoute>
-  ): void;
+  navigate(...args: NavigationArguments<TRoutes>): void;
 
-  replace<TRoute extends RouteName<TRoutes>>(
-    route: TRoute,
-    ...args: RouteArguments<TRoutes, TRoute>
-  ): void;
+  replace(...args: NavigationArguments<TRoutes>): void;
 
   back(): void;
 

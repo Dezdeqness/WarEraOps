@@ -1,44 +1,22 @@
-import { selectMilitaryUnits, selectMuError, selectMuStatus } from "@entities/mu";
-import { selectSelectedMuId } from "@entities/preferences";
-import { MainPage } from "@pages/main";
-import { SelectMuPage } from "@pages/select-mu";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
-import { useAppActions } from "../actions";
-import { useAppSelector } from "../store/hooks";
-import { useAppNavigation } from "./useAppNavigation";
+import { MainScreen } from "./screens/MainScreen";
+import { SelectMuScreen } from "./screens/SelectMuScreen";
+import { WEB_ROUTES } from "./web/routes";
+import { WebNavigationProvider } from "./web/WebNavigationProvider";
 
 export function AppNavigation() {
-  const navigation = useAppNavigation();
+  return (
+    <BrowserRouter>
+      <WebNavigationProvider>
+        <Routes>
+          <Route path={WEB_ROUTES.main} element={<MainScreen />} />
 
-  const { mu } = useAppActions();
+          <Route path={WEB_ROUTES["select-mu"]} element={<SelectMuScreen />} />
 
-  const units = useAppSelector(selectMilitaryUnits);
-
-  const status = useAppSelector(selectMuStatus);
-
-  const error = useAppSelector(selectMuError);
-
-  const selectedMuId = useAppSelector(selectSelectedMuId);
-
-  function retryMuList(): void {
-    void mu.refreshMuList().catch(() => {});
-  }
-
-  switch (navigation.route) {
-    case "select-mu":
-      return (
-        <SelectMuPage
-          units={units}
-          loading={status === "loading"}
-          error={error}
-          selectedMuId={selectedMuId ?? undefined}
-          onSelect={navigation.selectMilitaryUnit}
-          onCancel={navigation.cancelMuSelection}
-          onRetry={retryMuList}
-        />
-      );
-
-    case "main":
-      return <MainPage selectedMuId={selectedMuId} onChangeMu={navigation.openMuSelection} />;
-  }
+          <Route path="*" element={<Navigate to={WEB_ROUTES.main} replace />} />
+        </Routes>
+      </WebNavigationProvider>
+    </BrowserRouter>
+  );
 }

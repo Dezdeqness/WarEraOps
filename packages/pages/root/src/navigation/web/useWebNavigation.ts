@@ -1,10 +1,10 @@
-import type { Navigation, RouteArguments, RouteName } from "@lib/navigation";
+import type { Navigation, NavigationArguments } from "@lib/navigation";
 import { useLocation, useNavigate } from "react-router";
 
 import type { AppRoutes } from "../routes";
 import { WEB_ROUTES } from "./routes";
 
-type AppRouteName = RouteName<AppRoutes>;
+type AppNavigationArguments = NavigationArguments<AppRoutes>;
 
 interface NavigationHistoryState {
   appDepth: number;
@@ -18,10 +18,7 @@ export function useWebNavigation(): Navigation<AppRoutes> {
 
   const depth = historyState?.appDepth ?? 0;
 
-  function navigate<TRoute extends AppRouteName>(
-    route: TRoute,
-    ..._args: RouteArguments<AppRoutes, TRoute>
-  ): void {
+  function navigate(...[route]: AppNavigationArguments): void {
     routerNavigate(WEB_ROUTES[route], {
       state: {
         appDepth: depth + 1,
@@ -29,10 +26,7 @@ export function useWebNavigation(): Navigation<AppRoutes> {
     });
   }
 
-  function replace<TRoute extends AppRouteName>(
-    route: TRoute,
-    ..._args: RouteArguments<AppRoutes, TRoute>
-  ): void {
+  function replace(...[route]: AppNavigationArguments): void {
     routerNavigate(WEB_ROUTES[route], {
       replace: true,
       state: {
