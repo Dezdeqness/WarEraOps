@@ -22,6 +22,7 @@
     "@pages/select-mu": "*",
     "@reduxjs/toolkit": "*",
     "@shared/api": "*",
-    "react-redux": "*"
+    "react-redux": "*",
+    "@lib/lifecycle": "*"
   }
 }

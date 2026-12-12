@@ -1,16 +1,39 @@
-import {
-  fetchMilitaryUnits,
-  selectMilitaryUnits,
-  selectMuError,
-  selectMuStatus,
-} from "@entities/mu";
-import { initializeUserPreferences, selectMu, selectSelectedMuId } from "@entities/preferences";
+import { selectMilitaryUnits, selectMuError, selectMuStatus } from "@entities/mu";
+import { selectMu, selectSelectedMuId } from "@entities/preferences";
 import { SelectMuPage } from "@pages/select-mu";
 import { useEffect } from "react";
+import { html } from "react-strict-dom";
 
+import { useAppActions } from "./actions";
+import type { AppBootstrap } from "./bootstrap/bootstrap";
 import type { AppRuntime } from "./bootstrap/runtime";
+import { useBootstrap } from "./bootstrap/useBootstrap";
 import { AppProviders } from "./providers/AppProviders";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
+
+interface AppBootstrapGateProps {
+  bootstrap: AppBootstrap;
+}
+
+function AppBootstrapGate({ bootstrap }: AppBootstrapGateProps) {
+  const { status, error, retry } = useBootstrap(bootstrap);
+
+  if (status === "idle" || status === "initializing") {
+    return <html.div>Initializing application...</html.div>;
+  }
+
+  if (status === "error") {
+    return (
+      <html.div>
+        <html.span>{error?.message}</html.span>
+
+        <html.button onClick={retry}>Retry</html.button>
+      </html.div>
+    );
+  }
+
+  return <AppContent />;
+}
 
 interface AppProps {
   runtime: AppRuntime;
@@ -19,7 +42,7 @@ interface AppProps {
 export function App({ runtime }: AppProps) {
   return (
     <AppProviders runtime={runtime}>
-      <AppContent />
+      <AppBootstrapGate bootstrap={runtime.bootstrap} />
     </AppProviders>
   );
 }
@@ -33,15 +56,11 @@ function AppContent() {
 
   const selectedMuId = useAppSelector(selectSelectedMuId);
 
+  const { mu } = useAppActions();
+
   useEffect(() => {
-    dispatch(initializeUserPreferences());
-
-    const request = dispatch(fetchMilitaryUnits());
-
-    return () => {
-      request.abort();
-    };
-  }, [dispatch]);
+    mu.openMuSelection().catch(() => {});
+  });
 
   return (
     <SelectMuPage
@@ -53,7 +72,7 @@ function AppContent() {
         dispatch(selectMu(id));
       }}
       onRetry={() => {
-        dispatch(fetchMilitaryUnits());
+        void mu.refreshMuList().catch(() => {});
       }}
     />
   );

@@ -1,6 +1,10 @@
+import { applicationLifecycle } from "@lib/lifecycle";
 import { createApiClient } from "@shared/api";
 
+import { createAppActions } from "../actions";
 import { createAppStore } from "../store/store";
+import { createAppBootstrap } from "./bootstrap";
+import { createAppLifecycle } from "./lifecycle";
 import { createAppOrchestrator } from "./orchestrator";
 
 export interface AppRuntimeConfig {
@@ -16,7 +20,14 @@ export function createAppRuntime(config: AppRuntimeConfig) {
 
   const orchestrator = createAppOrchestrator(store);
 
-  function dispose() {
+  const lifecycle = createAppLifecycle(orchestrator, applicationLifecycle);
+
+  const bootstrap = createAppBootstrap(store, orchestrator, lifecycle);
+
+  const actions = createAppActions(store, orchestrator);
+
+  function dispose(): void {
+    lifecycle.stop();
     orchestrator.dispose();
   }
 
@@ -24,6 +35,9 @@ export function createAppRuntime(config: AppRuntimeConfig) {
     api,
     store,
     orchestrator,
+    bootstrap,
+    lifecycle,
+    actions,
     dispose,
   };
 }

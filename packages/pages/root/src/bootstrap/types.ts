@@ -9,3 +9,10 @@ export const STORE_IDS = {
   preferences: "preferences",
   muList: "mu-list",
 } as const;
+
+export type BootstrapStatus = "idle" | "initializing" | "ready" | "error";
+
+export interface BootstrapState {
+  status: BootstrapStatus;
+  error: Error | null;
+}
