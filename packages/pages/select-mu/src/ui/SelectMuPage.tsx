@@ -47,9 +47,18 @@ const styles = css.create({
   screen: {
     display: "flex",
     flexDirection: "column",
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
+    flexGrow: {
+      default: 0,
+      "@platform native": 1,
+    },
+    flexShrink: {
+      default: 0,
+      "@platform native": 1,
+    },
+    flexBasis: {
+      default: "auto",
+      "@platform native": 0,
+    },
     minHeight: 0,
     backgroundColor: "#0d1117",
   },
@@ -57,8 +66,14 @@ const styles = css.create({
   content: {
     display: "flex",
     flexDirection: "column",
-    flexGrow: 1,
-    flexShrink: 1,
+    flexGrow: {
+      default: 0,
+      "@platform native": 1,
+    },
+    flexShrink: {
+      default: 0,
+      "@platform native": 1,
+    },
     minHeight: 0,
     alignSelf: "center",
     width: "100%",
