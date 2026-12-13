@@ -15,7 +15,7 @@ const modalScreenOptions: Record<ModalVariant, NativeStackNavigationOptions> = {
     sheetCornerRadius: 24,
     sheetExpandsWhenScrolledToEdge: false,
     contentStyle: {
-      backgroundColor: "#0d1117",
+      backgroundColor: "#161b22",
     },
   },
   dialog: {

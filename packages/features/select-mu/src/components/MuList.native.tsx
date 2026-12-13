@@ -4,7 +4,6 @@ import { MuCard } from "./MuCard";
 import type { MuListProps } from "./MuList.types";
 
 export function MuList({ units, selectedMuId, onSelect }: MuListProps) {
-  console.info("MuList NATIVE");
   return (
     <FlatList
       style={styles.container}
@@ -37,6 +36,6 @@ const styles = StyleSheet.create({
   },
 
   separator: {
-    height: 12,
+    height: 10,
   },
 });

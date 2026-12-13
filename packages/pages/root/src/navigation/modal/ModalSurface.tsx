@@ -30,7 +30,7 @@ const styles = css.create({
     minWidth: 0,
     minHeight: 0,
     boxSizing: "border-box",
-    backgroundColor: "#0d1117",
+    backgroundColor: "#161b22",
   },
 
   dialog: {
@@ -38,7 +38,7 @@ const styles = css.create({
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: "#30363d",
-    borderRadius: 16,
+    borderRadius: 18,
     boxShadow: "0 24px 80px rgba(0, 0, 0, 0.5)",
   },
 
@@ -56,14 +56,14 @@ const styles = css.create({
       default: 1,
       "@media (max-width: 639px)": 0,
     },
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
     borderBottomLeftRadius: {
-      default: 16,
+      default: 18,
       "@media (max-width: 639px)": 0,
     },
     borderBottomRightRadius: {
-      default: 16,
+      default: 18,
       "@media (max-width: 639px)": 0,
     },
     boxShadow: "0 24px 80px rgba(0, 0, 0, 0.5)",

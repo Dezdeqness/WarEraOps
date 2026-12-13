@@ -8,7 +8,7 @@ const CLASS_NAME = "route-modal";
 const CSS = `
 .${CLASS_NAME} {
   box-sizing: border-box;
-  width: min(1040px, calc(100% - 32px));
+  width: min(960px, 94vw);
   max-width: none;
   max-height: 90dvh;
   margin: auto;

@@ -1,12 +1,19 @@
 import type { Navigation, NavigationArguments } from "@lib/navigation";
-import type { ParamListBase } from "@react-navigation/native";
+import type { NavigatorScreenParams, ParamListBase } from "@react-navigation/native";
 import { createNavigationContainerRef, StackActions } from "@react-navigation/native";
 
 import type { AppRoutes } from "../routes";
 import { INITIAL_ROUTE } from "../routes";
+import type { TabRoute } from "../tabs";
 import { nativePlacement } from "./placement";
 
-export type RootStackRoutes = AppRoutes;
+export type TabRoutes = Pick<AppRoutes, TabRoute>;
+
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type RootStackRoutes = {
+  tabs: NavigatorScreenParams<TabRoutes> | undefined;
+  "select-mu": AppRoutes["select-mu"];
+};
 
 export const navigationRef = createNavigationContainerRef<ParamListBase>();
 

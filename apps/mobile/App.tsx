@@ -1,6 +1,6 @@
 import { App as SharedApp, createAppRuntime } from "@pages/root";
-import { StatusBar, StyleSheet, useColorScheme } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar, StyleSheet, useColorScheme, View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { env } from "@/config/env.ts";
 
@@ -14,9 +14,9 @@ function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} />
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         <SharedApp runtime={runtime} />
-      </SafeAreaView>
+      </View>
     </SafeAreaProvider>
   );
 }

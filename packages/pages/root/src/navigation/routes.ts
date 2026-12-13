@@ -1,18 +1,38 @@
 import type { RouteDefinitions } from "@lib/navigation";
 
-import { MainScreen } from "./screens/MainScreen";
+import { BattlesScreen } from "./screens/BattlesScreen";
 import { SelectMuScreen } from "./screens/SelectMuScreen";
+import { tabPlaceholderScreen } from "./screens/TabPlaceholderScreen";
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type AppRoutes = {
-  main: undefined;
+  battles: undefined;
+  roster: undefined;
+  damage: undefined;
+  utils: undefined;
   "select-mu": undefined;
 };
 
 export const appRoutes = {
-  main: {
+  battles: {
     path: "/",
-    component: MainScreen,
+    title: "Battles",
+    component: BattlesScreen,
+  },
+  roster: {
+    path: "/roster",
+    title: "Roster",
+    component: tabPlaceholderScreen("Roster"),
+  },
+  damage: {
+    path: "/damage",
+    title: "Damage",
+    component: tabPlaceholderScreen("Damage"),
+  },
+  utils: {
+    path: "/utils",
+    title: "Utils",
+    component: tabPlaceholderScreen("Utils"),
   },
   "select-mu": {
     path: "/select-mu",
@@ -21,4 +41,4 @@ export const appRoutes = {
   },
 } as const satisfies RouteDefinitions<AppRoutes>;
 
-export const INITIAL_ROUTE = "main" satisfies keyof AppRoutes;
+export const INITIAL_ROUTE = "battles" satisfies keyof AppRoutes;

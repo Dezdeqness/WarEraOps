@@ -2,9 +2,12 @@ import type { RouteName } from "@lib/navigation";
 
 import type { AppRoutes } from "../routes";
 
-export type NativeParent = never;
+export type NativeParent = "tabs";
 
 export const nativePlacement = {
-  main: null,
+  battles: "tabs",
+  roster: "tabs",
+  damage: "tabs",
+  utils: "tabs",
   "select-mu": null,
 } as const satisfies Record<RouteName<AppRoutes>, NativeParent | null>;

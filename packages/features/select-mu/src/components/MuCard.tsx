@@ -32,8 +32,14 @@ export function MuCard({ unit, selected, onSelect }: MuCardProps) {
         <html.div style={styles.content}>
           <html.span style={styles.name}>{unit.name}</html.span>
 
-          <html.span style={styles.members}>{unit.members} members</html.span>
+          <html.span style={styles.members}>Members: {unit.members}</html.span>
         </html.div>
+
+        {!unit.active && (
+          <html.span style={styles.sleeping}>
+            <html.span style={styles.sleepingText}>Off</html.span>
+          </html.span>
+        )}
       </html.div>
 
       {unit.active && <html.span style={styles.arrow}>↗</html.span>}
@@ -50,31 +56,34 @@ const styles = css.create({
     justifyContent: "center",
     width: "100%",
     minWidth: 0,
-    minHeight: 100,
-    paddingBlock: 18,
-    paddingInline: 20,
+    paddingBlock: 12,
+    paddingInline: 14,
     boxSizing: "border-box",
 
     backgroundColor: {
       default: "#161b22",
-      ":hover": "#1c2129",
-      ":active": "#30363d",
+      ":hover": "#18212c",
     },
 
     borderWidth: 1,
     borderStyle: "solid",
-    borderColor: "#30363d",
-    borderRadius: 12,
+    borderColor: {
+      default: "#30363d",
+      ":hover": "#58a6ff",
+    },
+    borderRadius: 14,
     cursor: "pointer",
   },
 
   selected: {
-    borderColor: "#3fb950",
+    borderColor: "#5fa069",
   },
 
   disabled: {
-    opacity: 0.65,
+    opacity: 0.55,
     cursor: "default",
+    backgroundColor: "#161b22",
+    borderColor: "#30363d",
   },
 
   head: {
@@ -83,8 +92,8 @@ const styles = css.create({
     alignItems: "center",
     width: "100%",
     minWidth: 0,
-    gap: 16,
-    paddingRight: 20,
+    gap: 12,
+    paddingRight: 22,
     boxSizing: "border-box",
   },
   pressed: {
@@ -93,11 +102,11 @@ const styles = css.create({
     transform: "scale(0.98)",
   },
   avatar: {
-    width: 64,
-    height: 64,
+    width: 48,
+    height: 48,
     flexGrow: 0,
     flexShrink: 0,
-    borderRadius: 14,
+    borderRadius: 12,
     objectFit: "contain",
   },
   content: {
@@ -112,9 +121,9 @@ const styles = css.create({
 
   name: {
     color: "#e6edf3",
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: "800",
-    lineHeight: 1.2,
+    lineHeight: "23px",
     textAlign: "start",
     whiteSpace: "nowrap",
     overflow: "hidden",
@@ -125,14 +134,33 @@ const styles = css.create({
   members: {
     color: "#8b949e",
     fontSize: 15,
-    lineHeight: 1.3,
+    lineHeight: "22px",
+  },
+
+  sleeping: {
+    flexShrink: 0,
+    paddingBlock: 3,
+    paddingInline: 10,
+    borderRadius: 999,
+    backgroundColor: "#1c2129",
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: "#30363d",
+  },
+
+  sleepingText: {
+    color: "#8b949e",
+    fontSize: 13,
+    fontWeight: "600",
+    lineHeight: "16px",
+    whiteSpace: "nowrap",
   },
 
   arrow: {
     position: "absolute",
-    top: 18,
-    right: 18,
+    top: 12,
+    right: 12,
     color: "#8b949e",
-    fontSize: 18,
+    fontSize: 16,
   },
 });

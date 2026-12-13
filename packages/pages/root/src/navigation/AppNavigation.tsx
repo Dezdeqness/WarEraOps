@@ -12,6 +12,7 @@ import { AppNavigationProvider } from "./navigation";
 import { appRoutes, INITIAL_ROUTE } from "./routes";
 import { matchWebModalRoute } from "./web/modals";
 import { createWebNavigation, readHistoryState } from "./web/webNavigation";
+import { WebTabsLayout } from "./web/WebTabsLayout";
 
 const router = createBrowserRouter([{ path: "*", Component: AppRoutesContent }]);
 const webNavigation = createWebNavigation(router);
@@ -28,7 +29,12 @@ function AppRoutesContent() {
   return (
     <>
       <Routes location={pageLocation}>
-        <Route path={appRoutes.main.path} element={<appRoutes.main.component />} />
+        <Route element={<WebTabsLayout />}>
+          <Route path={appRoutes.battles.path} element={<appRoutes.battles.component />} />
+          <Route path={appRoutes.roster.path} element={<appRoutes.roster.component />} />
+          <Route path={appRoutes.damage.path} element={<appRoutes.damage.component />} />
+          <Route path={appRoutes.utils.path} element={<appRoutes.utils.component />} />
+        </Route>
 
         <Route path="*" element={<Navigate to={appRoutes[INITIAL_ROUTE].path} replace />} />
       </Routes>

@@ -20,15 +20,15 @@ const styles = css.create({
     display: "flex",
     flexDirection: "row",
     flexWrap: "wrap",
-    rowGap: 12,
-    columnGap: 12,
+    rowGap: 10,
+    columnGap: 10,
     width: "100%",
   },
 
   item: {
     width: {
       default: "100%",
-      "@media (min-width: 760px)": "49%",
+      "@media (min-width: 820px)": "calc(50% - 5px)",
     },
   },
 });
