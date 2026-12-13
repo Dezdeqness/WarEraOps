@@ -2,6 +2,6 @@ import type { MilitaryUnit } from "@entities/mu";
 
 export interface MuListProps {
   units: MilitaryUnit[];
-  selectedMuId?: string;
+  selectedMuId: string | null;
   onSelect: (muId: string) => void;
 }

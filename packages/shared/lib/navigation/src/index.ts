@@ -1,11 +1,11 @@
-export { createNavigationContext } from "./context";
-export { useNavigation } from "./hooks";
-export { NavigationProvider } from "./provider";
+export { createNavigation } from "./createNavigation";
 export type {
   Navigation,
   NavigationArguments,
   NavigationRoute,
   RouteArguments,
+  RouteDefinition,
+  RouteDefinitions,
   RouteMap,
   RouteName,
 } from "./types";

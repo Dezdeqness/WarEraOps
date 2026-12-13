@@ -17,10 +17,10 @@ export const storage: Storage = {
     localStorage.setItem(PREFIX + key, serialized);
   },
   remove(key: string): void {
-    localStorage.removeItem(key);
+    localStorage.removeItem(PREFIX + key);
   },
   has(key: string): boolean {
-    return localStorage.getItem(key) !== null;
+    return localStorage.getItem(PREFIX + key) !== null;
   },
   clear(): void {
     for (let i = localStorage.length - 1; i >= 0; i--) {

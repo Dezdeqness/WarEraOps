@@ -4,8 +4,10 @@ import { App, createAppRuntime } from "@pages/root";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { env } from "@/config/env.ts";
+
 const runtime = createAppRuntime({
-  baseUrl: "https://mu-tracker.fly.dev",
+  baseUrl: env.apiBaseUrl,
 });
 
 createRoot(document.getElementById("root")!).render(

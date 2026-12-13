@@ -2,8 +2,10 @@ import { App as SharedApp, createAppRuntime } from "@pages/root";
 import { StatusBar, StyleSheet, useColorScheme } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
+import { env } from "@/config/env.ts";
+
 const runtime = createAppRuntime({
-  baseUrl: "https://mu-tracker.fly.dev",
+  baseUrl: env.apiBaseUrl,
 });
 
 function App() {

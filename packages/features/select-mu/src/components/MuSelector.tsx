@@ -5,7 +5,7 @@ import { MuList } from "./MuList";
 
 interface MuSelectorProps {
   units: MilitaryUnit[];
-  selectedMuId?: string | undefined;
+  selectedMuId: string | null;
   onSelect: (id: string) => void;
 }
 
@@ -14,11 +14,7 @@ export function MuSelector({ units, selectedMuId, onSelect }: MuSelectorProps) {
     <html.div style={styles.container}>
       <html.h2 style={styles.title}>Choose a military unit</html.h2>
 
-      <MuList
-        units={units}
-        {...(selectedMuId !== undefined ? { selectedMuId } : {})}
-        onSelect={onSelect}
-      />
+      <MuList units={units} selectedMuId={selectedMuId} onSelect={onSelect} />
     </html.div>
   );
 }
