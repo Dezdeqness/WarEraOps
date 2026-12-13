@@ -44,8 +44,8 @@ export function AppHeader({
       {unit?.avatar ? (
         <html.img src={unit.avatar} alt="" style={styles.avatar} />
       ) : (
-        <html.span style={[styles.avatar, styles.avatarEmpty]}>
-          <html.span style={[styles.avatarLetter, brand && styles.brandLetter]}>{letter}</html.span>
+        <html.span style={[styles.avatar, styles.avatarEmpty, brand && styles.brandLetter]}>
+          {letter}
         </html.span>
       )}
 
@@ -125,6 +125,7 @@ const styles = css.create({
   },
 
   avatar: {
+    boxSizing: "border-box",
     width: AVATAR,
     height: AVATAR,
     borderRadius: AVATAR / 2,
@@ -132,20 +133,15 @@ const styles = css.create({
   },
 
   avatarEmpty: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
     backgroundColor: colors.chip,
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: colors.line2,
-  },
-
-  avatarLetter: {
     color: colors.dim,
     fontSize: 13,
-    lineHeight: "16px",
+    lineHeight: `${AVATAR - 2}px`,
     fontWeight: "700",
+    textAlign: "center",
   },
 
   brand: {
