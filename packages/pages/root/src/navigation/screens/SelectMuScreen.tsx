@@ -5,49 +5,35 @@ import { useEffect } from "react";
 
 import { useAppActions } from "../../actions";
 import { useAppSelector } from "../../store/hooks";
-import { useAppRouter } from "../hooks";
+import { useAppNavigation } from "../navigation";
 
 export function SelectMuScreen() {
-  const navigation = useAppRouter();
+  const navigation = useAppNavigation();
   const { mu } = useAppActions();
 
   const units = useAppSelector(selectMilitaryUnits);
   const status = useAppSelector(selectMuStatus);
   const error = useAppSelector(selectMuError);
-
   const selectedMuId = useAppSelector(selectSelectedMuId);
 
   useEffect(() => {
-    void mu.openMuSelection().catch(() => {});
-
-    return () => {
-      mu.cancelMuSelection();
-    };
+    mu.loadMuList();
   }, [mu]);
 
-  function selectMilitaryUnit(muId: string): void {
+  function handleSelect(muId: string): void {
     mu.selectMilitaryUnit(muId);
-
     navigation.back();
-  }
-
-  function cancelMuSelection(): void {
-    navigation.back();
-  }
-
-  function retryMuList(): void {
-    mu.refreshMuList().catch(() => {});
   }
 
   return (
     <SelectMuPage
       units={units}
-      loading={status === "loading"}
+      loading={status === "idle" || status === "loading"}
       error={error}
-      {...(selectedMuId !== null ? { selectedMuId } : {})}
-      onSelect={selectMilitaryUnit}
-      onCancel={cancelMuSelection}
-      onRetry={retryMuList}
+      selectedMuId={selectedMuId}
+      onSelect={handleSelect}
+      onCancel={navigation.back}
+      onRetry={mu.refreshMuList}
     />
   );
 }

@@ -1,56 +1,33 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import { NativeNavigationProvider } from "./native/NativeNavigationProvider";
-import type { AppRoutes } from "./routes";
-import { MainScreen } from "./screens/MainScreen";
-import { SelectMuScreen } from "./screens/SelectMuScreen";
+import { modalScreen } from "./native/modalScreen";
+import type { RootStackRoutes } from "./native/nativeNavigation";
+import { nativeNavigation, navigationRef } from "./native/nativeNavigation";
+import { AppNavigationProvider } from "./navigation";
+import { appRoutes, INITIAL_ROUTE } from "./routes";
 
-const Stack = createNativeStackNavigator<AppRoutes>();
+const RootStack = createNativeStackNavigator<RootStackRoutes>();
 
-function NativeMainScreen() {
-  return (
-    <NativeNavigationProvider>
-      <MainScreen />
-    </NativeNavigationProvider>
-  );
-}
-
-function NativeSelectMuScreen() {
-  return (
-    <NativeNavigationProvider>
-      <SelectMuScreen />
-    </NativeNavigationProvider>
-  );
-}
+const selectMuModal = modalScreen(appRoutes["select-mu"], "sheet");
 
 export function AppNavigation() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="main"
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        <Stack.Screen name="main" component={NativeMainScreen} />
+    <AppNavigationProvider navigation={nativeNavigation}>
+      <NavigationContainer ref={navigationRef}>
+        <RootStack.Navigator
+          initialRouteName={INITIAL_ROUTE}
+          screenOptions={{ headerShown: false }}
+        >
+          <RootStack.Screen name="main" component={appRoutes.main.component} />
 
-        <Stack.Screen
-          name="select-mu"
-          component={NativeSelectMuScreen}
-          options={{
-            presentation: "formSheet",
-            sheetAllowedDetents: [0.9],
-            sheetInitialDetentIndex: 0,
-            sheetGrabberVisible: false,
-            sheetCornerRadius: 24,
-            sheetExpandsWhenScrolledToEdge: false,
-            contentStyle: {
-              backgroundColor: "#18181b",
-            },
-          }}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+          <RootStack.Screen
+            name="select-mu"
+            component={selectMuModal.component}
+            options={selectMuModal.options}
+          />
+        </RootStack.Navigator>
+      </NavigationContainer>
+    </AppNavigationProvider>
   );
 }

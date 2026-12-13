@@ -2,16 +2,13 @@ import { selectSelectedMuId } from "@entities/preferences";
 import { MainPage } from "@pages/main";
 
 import { useAppSelector } from "../../store/hooks";
-import { useAppRouter } from "../hooks";
+import { useAppNavigation } from "../navigation";
 
 export function MainScreen() {
-  const navigation = useAppRouter();
-
+  const navigation = useAppNavigation();
   const selectedMuId = useAppSelector(selectSelectedMuId);
 
-  function openMuSelection(): void {
-    navigation.navigate("select-mu");
-  }
-
-  return <MainPage selectedMuId={selectedMuId} onChangeMu={openMuSelection} />;
+  return (
+    <MainPage selectedMuId={selectedMuId} onChangeMu={() => navigation.navigate("select-mu")} />
+  );
 }

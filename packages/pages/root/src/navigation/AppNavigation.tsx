@@ -1,41 +1,51 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import {
+  createBrowserRouter,
+  Navigate,
+  Route,
+  RouterProvider,
+  Routes,
+  useLocation,
+} from "react-router";
 
-import { MainScreen } from "./screens/MainScreen";
-import { WEB_ROUTES } from "./web/routes";
-import { SelectMuDialog } from "./web/SelectMuDialog";
-import type { NavigationHistoryState } from "./web/useWebNavigation";
-import { WebNavigationProvider } from "./web/WebNavigationProvider";
+import { RouteModal } from "./modal/RouteModal";
+import { AppNavigationProvider } from "./navigation";
+import { appRoutes, INITIAL_ROUTE } from "./routes";
+import { matchWebModalRoute } from "./web/modals";
+import { createWebNavigation, readHistoryState } from "./web/webNavigation";
+
+const router = createBrowserRouter([{ path: "*", Component: AppRoutesContent }]);
+const webNavigation = createWebNavigation(router);
 
 function AppRoutesContent() {
   const location = useLocation();
+  const modalRoute = matchWebModalRoute(location.pathname);
+  const modal = modalRoute ? appRoutes[modalRoute] : undefined;
 
-  const state = location.state as NavigationHistoryState | null;
-
-  const backgroundLocation = state?.backgroundLocation;
-
-  const isSelectMu = location.pathname === WEB_ROUTES["select-mu"];
-
-  const pageLocation = isSelectMu ? (backgroundLocation ?? WEB_ROUTES.main) : location;
+  const pageLocation = modal
+    ? (readHistoryState(location.state).backgroundLocation ?? appRoutes[INITIAL_ROUTE].path)
+    : location;
 
   return (
     <>
       <Routes location={pageLocation}>
-        <Route path={WEB_ROUTES.main} element={<MainScreen />} />
+        <Route path={appRoutes.main.path} element={<appRoutes.main.component />} />
 
-        <Route path="*" element={<Navigate to={WEB_ROUTES.main} replace />} />
+        <Route path="*" element={<Navigate to={appRoutes[INITIAL_ROUTE].path} replace />} />
       </Routes>
 
-      {isSelectMu && <SelectMuDialog />}
+      {modal && (
+        <RouteModal onClose={webNavigation.back}>
+          <modal.component />
+        </RouteModal>
+      )}
     </>
   );
 }
 
 export function AppNavigation() {
   return (
-    <BrowserRouter>
-      <WebNavigationProvider>
-        <AppRoutesContent />
-      </WebNavigationProvider>
-    </BrowserRouter>
+    <AppNavigationProvider navigation={webNavigation}>
+      <RouterProvider router={router} />
+    </AppNavigationProvider>
   );
 }

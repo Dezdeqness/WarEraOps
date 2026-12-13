@@ -6,7 +6,7 @@ interface SelectMuPageProps {
   units: MilitaryUnit[];
   loading: boolean;
   error: string | null;
-  selectedMuId?: string | undefined;
+  selectedMuId: string | null;
   onSelect: (id: string) => void;
   onRetry: () => void;
   onCancel: () => void;
@@ -47,18 +47,9 @@ const styles = css.create({
   screen: {
     display: "flex",
     flexDirection: "column",
-    flexGrow: {
-      default: 0,
-      "@platform native": 1,
-    },
-    flexShrink: {
-      default: 0,
-      "@platform native": 1,
-    },
-    flexBasis: {
-      default: "auto",
-      "@platform native": 0,
-    },
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "auto",
     minHeight: 0,
     backgroundColor: "#0d1117",
   },
@@ -66,14 +57,8 @@ const styles = css.create({
   content: {
     display: "flex",
     flexDirection: "column",
-    flexGrow: {
-      default: 0,
-      "@platform native": 1,
-    },
-    flexShrink: {
-      default: 0,
-      "@platform native": 1,
-    },
+    flexGrow: 1,
+    flexShrink: 1,
     minHeight: 0,
     alignSelf: "center",
     width: "100%",
@@ -83,12 +68,6 @@ const styles = css.create({
     boxSizing: "border-box",
   },
 
-  description: {
-    fontFamily: "Arial, sans-serif",
-    color: "#8b949e",
-    fontSize: 14,
-    lineHeight: 1.4,
-  },
   message: {
     color: "#8b949e",
     textAlign: "center",
