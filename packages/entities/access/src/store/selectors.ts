@@ -11,4 +11,5 @@ export const selectAccess = (state: State) => state.access.data;
 
 export const selectAccessStatus = (state: State) => state.access.status;
 
-export const selectCan = (state: State, feature: Feature) => isAllowed(state.access.data, feature);
+export const selectIsAllowed = (state: State, feature: Feature) =>
+  isAllowed(state.access.data, feature);

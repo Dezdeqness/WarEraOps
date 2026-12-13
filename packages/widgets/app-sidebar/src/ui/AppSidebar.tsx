@@ -26,7 +26,8 @@ export interface AppSidebarProps<TKey extends string> {
   activeKey: TKey | null;
   onSelect: (key: TKey) => void;
   unit: AppSidebarUnit | null;
-  onChangeUnit: () => void;
+  appName: string;
+  onChangeUnit: (() => void) | null;
   footer?: ReactNode;
 }
 
@@ -35,33 +36,48 @@ export function AppSidebar<TKey extends string>({
   activeKey,
   onSelect,
   unit,
+  appName,
   onChangeUnit,
   footer,
 }: AppSidebarProps<TKey>) {
+  const brand = unit === null && onChangeUnit === null;
   const label = unit ? `${unit.name || "Unit"} · change unit` : "Choose a unit";
-  const letter = unit !== null && unit.name.length > 0 ? unit.name.slice(0, 1) : "?";
+  const title = unit ? unit.name : brand ? appName : "Choose a unit";
+  const letter = title.length > 0 ? title.slice(0, 1) : "?";
+
+  const unitContent = (
+    <>
+      {unit?.avatar ? (
+        <html.img src={unit.avatar} alt="" style={styles.unitAvatar} />
+      ) : (
+        <html.span style={[styles.unitAvatar, styles.unitMark]}>
+          <html.span style={styles.unitLetter}>{letter}</html.span>
+        </html.span>
+      )}
+
+      <html.span style={styles.unitText}>
+        <html.span style={styles.unitName}>{title}</html.span>
+
+        {unit !== null && unit.members !== null && (
+          <html.span style={styles.unitMembers}>{unit.members} members</html.span>
+        )}
+      </html.span>
+
+      {onChangeUnit && <html.span style={styles.chevron} />}
+    </>
+  );
 
   return (
     <html.aside style={styles.root}>
-      <html.button aria-label={label} style={styles.unit} onClick={onChangeUnit}>
-        {unit?.avatar ? (
-          <html.img src={unit.avatar} alt="" style={styles.unitAvatar} />
-        ) : (
-          <html.span style={[styles.unitAvatar, styles.unitMark]}>
-            <html.span style={styles.unitLetter}>{letter}</html.span>
-          </html.span>
-        )}
-
-        <html.span style={styles.unitText}>
-          <html.span style={styles.unitName}>{unit ? unit.name : "Choose a unit"}</html.span>
-
-          {unit !== null && unit.members !== null && (
-            <html.span style={styles.unitMembers}>{unit.members} members</html.span>
-          )}
-        </html.span>
-
-        <html.span style={styles.chevron} />
-      </html.button>
+      {onChangeUnit ? (
+        <html.button aria-label={label} style={styles.unit} onClick={onChangeUnit}>
+          {unitContent}
+        </html.button>
+      ) : (
+        <html.div aria-label={title} style={[styles.unit, styles.unitStatic]}>
+          {unitContent}
+        </html.div>
+      )}
 
       <html.nav role="tablist" aria-orientation="vertical" style={styles.list}>
         {items.map((item) => {
@@ -118,6 +134,11 @@ const styles = css.create({
     },
     cursor: "pointer",
     textAlign: "left",
+  },
+
+  unitStatic: {
+    backgroundColor: "transparent",
+    cursor: "default",
   },
 
   unitAvatar: {

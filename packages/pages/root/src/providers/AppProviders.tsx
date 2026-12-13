@@ -3,6 +3,7 @@ import { Provider } from "react-redux";
 
 import { AppActionsProvider } from "../actions";
 import type { AppRuntime } from "../bootstrap/runtime";
+import { AppNameProvider } from "./AppName";
 
 interface AppProvidersProps extends PropsWithChildren {
   runtime: AppRuntime;
@@ -11,7 +12,9 @@ interface AppProvidersProps extends PropsWithChildren {
 export function AppProviders({ runtime, children }: AppProvidersProps) {
   return (
     <Provider store={runtime.store}>
-      <AppActionsProvider actions={runtime.actions}>{children}</AppActionsProvider>
+      <AppNameProvider appName={runtime.appName}>
+        <AppActionsProvider actions={runtime.actions}>{children}</AppActionsProvider>
+      </AppNameProvider>
     </Provider>
   );
 }

@@ -1,3 +1,4 @@
+import { accessActions, fetchAccess } from "@entities/access";
 import { fetchMilitaryUnits, muActions } from "@entities/mu";
 import { initializeUserPreferences } from "@entities/preferences";
 import type { StoreOrchestrator } from "@lib/store";
@@ -20,6 +21,22 @@ export function registerStores(
       type: "once",
     },
     initialize: () => dispatch(initializeUserPreferences()),
+  });
+
+  // TODO(sign-in): refresh when the signed-in user changes.
+  orchestrator.register({
+    id: STORE_IDS.access,
+    scope: "global",
+    autoInitialize: false,
+    strategy: {
+      type: "on-demand",
+    },
+    refresh: async ({ signal }) => {
+      await dispatch(fetchAccess(undefined, { signal })).unwrap();
+    },
+    reset: () => {
+      dispatch(accessActions.reset());
+    },
   });
 
   orchestrator.register({

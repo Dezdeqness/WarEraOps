@@ -8,6 +8,7 @@ const colors = {
   line2: "#30363d",
   fg: "#e6edf3",
   dim: "#8b949e",
+  accent: "#58a6ff",
 };
 
 export interface AppHeaderUnit {
@@ -17,7 +18,8 @@ export interface AppHeaderUnit {
 
 export interface AppHeaderProps {
   unit: AppHeaderUnit | null;
-  onChangeUnit: () => void;
+  appName: string;
+  onChangeUnit: (() => void) | null;
   unitButton?: "always" | "narrow";
   children?: ReactNode;
   actions?: ReactNode;
@@ -25,33 +27,45 @@ export interface AppHeaderProps {
 
 export function AppHeader({
   unit,
+  appName,
   onChangeUnit,
   unitButton = "always",
   children,
   actions,
 }: AppHeaderProps) {
+  const brand = unit === null && onChangeUnit === null;
   const label = unit ? `${unit.name || "Unit"} · change unit` : "Choose a unit";
-  const letter = unit !== null && unit.name.length > 0 ? unit.name.slice(0, 1) : "?";
+  const title = unit ? unit.name : brand ? appName : "Choose a unit";
+  const letter = title.length > 0 ? title.slice(0, 1) : "?";
+  const unitStyle = [styles.unit, unitButton === "narrow" && styles.narrowOnly];
+
+  const unitContent = (
+    <>
+      {unit?.avatar ? (
+        <html.img src={unit.avatar} alt="" style={styles.avatar} />
+      ) : (
+        <html.span style={[styles.avatar, styles.avatarEmpty]}>
+          <html.span style={[styles.avatarLetter, brand && styles.brandLetter]}>{letter}</html.span>
+        </html.span>
+      )}
+
+      {unit === null && <html.span style={styles.unitText}>{title}</html.span>}
+
+      {onChangeUnit && <html.span style={styles.chevron} />}
+    </>
+  );
 
   return (
     <html.header style={styles.root}>
-      <html.button
-        aria-label={label}
-        style={[styles.unit, unitButton === "narrow" && styles.narrowOnly]}
-        onClick={onChangeUnit}
-      >
-        {unit?.avatar ? (
-          <html.img src={unit.avatar} alt="" style={styles.avatar} />
-        ) : (
-          <html.span style={[styles.avatar, styles.avatarEmpty]}>
-            <html.span style={styles.avatarLetter}>{letter}</html.span>
-          </html.span>
-        )}
-
-        {unit === null && <html.span style={styles.unitText}>Choose a unit</html.span>}
-
-        <html.span style={styles.chevron} />
-      </html.button>
+      {onChangeUnit ? (
+        <html.button aria-label={label} style={unitStyle} onClick={onChangeUnit}>
+          {unitContent}
+        </html.button>
+      ) : (
+        <html.div aria-label={title} style={[unitStyle, styles.unitStatic, brand && styles.brand]}>
+          {unitContent}
+        </html.div>
+      )}
 
       <html.div style={styles.middle}>{children}</html.div>
 
@@ -98,6 +112,11 @@ const styles = css.create({
     cursor: "pointer",
   },
 
+  unitStatic: {
+    borderColor: colors.line,
+    cursor: "default",
+  },
+
   narrowOnly: {
     display: {
       default: "flex",
@@ -129,10 +148,19 @@ const styles = css.create({
     fontWeight: "700",
   },
 
+  brand: {
+    borderColor: "transparent",
+  },
+
+  brandLetter: {
+    color: colors.accent,
+  },
+
   unitText: {
     color: colors.fg,
     fontSize: 14,
     lineHeight: "18px",
+    fontWeight: "700",
     paddingInline: 4,
   },
 

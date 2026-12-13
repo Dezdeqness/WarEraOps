@@ -3,6 +3,9 @@ import { selectSelectedMuId } from "@entities/preferences";
 import type { AppStore } from "../store/types";
 import type { AppLifecycle } from "./lifecycle";
 import type { AppOrchestrator } from "./orchestrator";
+import { STORE_IDS } from "./types";
+
+function ignore(): void {}
 
 export function createAppBootstrap(
   store: AppStore,
@@ -25,6 +28,8 @@ export function createAppBootstrap(
     pending = Promise.resolve()
       .then(async () => {
         orchestrator.start();
+
+        orchestrator.ensure(STORE_IDS.access).catch(ignore);
 
         await orchestrator.initialize();
 

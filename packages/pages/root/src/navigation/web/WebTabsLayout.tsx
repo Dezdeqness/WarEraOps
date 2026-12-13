@@ -3,10 +3,12 @@ import { AppSidebar } from "@widgets/app-sidebar";
 import { matchPath, Outlet, useLocation } from "react-router";
 import { css, html } from "react-strict-dom";
 
+import { useAllowed } from "../../access";
+import { useAppName } from "../../providers/AppName";
 import { AppHeaderBar } from "../AppHeaderBar";
 import { useAppNavigation } from "../navigation";
 import { appRoutes } from "../routes";
-import { tabItems, tabRoutes } from "../tabs";
+import { tabRoutes, useTabItems } from "../tabs";
 import { useSelectedUnit } from "../useSelectedUnit";
 
 const WIDE = "@media (min-width: 900px)";
@@ -14,6 +16,9 @@ const WIDE = "@media (min-width: 900px)";
 export function WebTabsLayout() {
   const navigation = useAppNavigation();
   const unit = useSelectedUnit();
+  const tabItems = useTabItems();
+  const canChooseMu = useAllowed("mu.choose");
+  const appName = useAppName();
 
   const { pathname } = useLocation();
   const activeKey =
@@ -26,8 +31,9 @@ export function WebTabsLayout() {
           items={tabItems}
           activeKey={activeKey}
           onSelect={navigation.navigate}
-          unit={unit}
-          onChangeUnit={() => navigation.navigate("select-mu")}
+          unit={canChooseMu ? unit : null}
+          appName={appName}
+          onChangeUnit={canChooseMu ? () => navigation.navigate("select-mu") : null}
         />
       </html.div>
 

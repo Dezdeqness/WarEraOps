@@ -8,6 +8,7 @@ export interface ApplicationContext {
 export const STORE_IDS = {
   preferences: "preferences",
   muList: "mu-list",
+  access: "access",
 } as const;
 
 export type BootstrapStatus = "idle" | "initializing" | "ready" | "error";

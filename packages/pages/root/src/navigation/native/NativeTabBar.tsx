@@ -2,9 +2,10 @@ import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { AppBottomNavigation } from "@widgets/app-bottom-navigation";
 
 import type { TabRoute } from "../tabs";
-import { isTabRoute, tabItems } from "../tabs";
+import { isTabRoute, useTabItems } from "../tabs";
 
 export function NativeTabBar({ state, navigation, insets }: BottomTabBarProps) {
+  const tabItems = useTabItems();
   const current = state.routes[state.index]?.name;
   const activeKey = current !== undefined && isTabRoute(current) ? current : null;
 

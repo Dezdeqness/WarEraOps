@@ -8,6 +8,7 @@ import { createAppLifecycle } from "./lifecycle";
 import { createAppOrchestrator } from "./orchestrator";
 
 export interface AppRuntimeConfig {
+  appName: string;
   baseUrl: string;
 }
 
@@ -32,6 +33,7 @@ export function createAppRuntime(config: AppRuntimeConfig) {
   }
 
   return {
+    appName: config.appName,
     api,
     store,
     orchestrator,

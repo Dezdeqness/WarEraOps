@@ -16,6 +16,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@config/access": "*",
+    "@entities/access": "*",
     "@entities/mu": "*",
     "@entities/preferences": "*",
     "@lib/lifecycle": "*",
