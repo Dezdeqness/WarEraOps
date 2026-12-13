@@ -31,6 +31,15 @@ export interface StoreRegistration<TContext, TScope extends string> {
   strategy: RefreshStrategy;
 }
 
+export interface ScopeConfig<TContext> {
+  contextKeys: readonly (keyof TContext)[];
+}
+
+export interface StoreOrchestratorOptions<TContext, TScope extends string> {
+  context: TContext;
+  scopes: Record<TScope, ScopeConfig<TContext>>;
+}
+
 export type ScopeStatus = "active" | "paused" | "inactive";
 
 export type OrchestratorStatus = "idle" | "running" | "paused" | "stopped" | "disposed";

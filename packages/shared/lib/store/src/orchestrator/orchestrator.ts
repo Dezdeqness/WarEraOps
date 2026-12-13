@@ -1,8 +1,10 @@
 import { createScheduler } from "./scheduler";
 import type {
   OrchestratorStatus,
+  ScopeConfig,
   ScopeStatus,
   StoreOrchestrator,
+  StoreOrchestratorOptions,
   StoreRegistration,
   StoreRuntimeState,
 } from "./types";
@@ -28,16 +30,20 @@ function createRuntimeState(): StoreRuntimeState {
 }
 
 export function createStoreOrchestrator<TContext, TScope extends string>(
-  initialContext: TContext,
+  options: StoreOrchestratorOptions<TContext, TScope>,
 ): StoreOrchestrator<TContext, TScope> {
   const scheduler = createScheduler();
 
   const stores = new Map<string, StoreEntry<TContext, TScope>>();
 
-  const scopes = new Map<TScope, ScopeStatus>();
+  const scopeConfig = new Map(Object.entries(options.scopes) as [TScope, ScopeConfig<TContext>][]);
+
+  const scopes = new Map<TScope, ScopeStatus>(
+    [...scopeConfig.keys()].map((scope) => [scope, "inactive"]),
+  );
 
   let status: OrchestratorStatus = "idle";
-  let context = initialContext;
+  let context = options.context;
 
   function register(registration: StoreRegistration<TContext, TScope>): void {
     assertNotDisposed();
@@ -46,6 +52,10 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
 
     if (stores.has(id)) {
       throw new Error(`Store "${id}" is already registered`);
+    }
+
+    if (!scopeConfig.has(registration.scope)) {
+      throw new Error(`Store "${id}" uses unknown scope "${registration.scope}"`);
     }
 
     if (!registration.initialize && !registration.refresh) {
@@ -70,10 +80,6 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
       pending: null,
       version: 0,
     });
-
-    if (!scopes.has(registration.scope)) {
-      scopes.set(registration.scope, "inactive");
-    }
   }
 
   function unregister(id: string): void {
@@ -152,7 +158,7 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
 
     entry.state.active = true;
 
-    scheduleNext(entry, !isFresh(entry));
+    resumeEntry(entry);
   }
 
   function deactivate(id: string): void {
@@ -334,7 +340,56 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
   function setContext(nextContext: TContext): void {
     assertNotDisposed();
 
+    const previousContext = context;
+
     context = nextContext;
+
+    for (const [scope, { contextKeys }] of scopeConfig) {
+      const changed = contextKeys.some((key) => !Object.is(previousContext[key], nextContext[key]));
+
+      if (!changed) {
+        continue;
+      }
+
+      const wasPaused = getScopeStatus(scope) === "paused";
+
+      if (isScopeReady(scope, previousContext)) {
+        resetScope(scope);
+      }
+
+      if (isScopeReady(scope, context)) {
+        enableScope(scope, wasPaused);
+      }
+    }
+  }
+
+  function isScopeReady(scope: TScope, target: TContext): boolean {
+    const config = scopeConfig.get(scope);
+
+    return (
+      config !== undefined &&
+      config.contextKeys.every((key) => target[key] !== null && target[key] !== undefined)
+    );
+  }
+
+  function enableScope(scope: TScope, keepPaused: boolean): void {
+    if (keepPaused) {
+      scopes.set(scope, "paused");
+    } else {
+      activateScope(scope);
+    }
+
+    for (const entry of getScopeEntries(scope)) {
+      activate(entry.registration.id);
+    }
+  }
+
+  function enableReadyScopes(): void {
+    for (const scope of scopeConfig.keys()) {
+      if (isScopeReady(scope, context)) {
+        enableScope(scope, getScopeStatus(scope) === "paused");
+      }
+    }
   }
 
   function start(): void {
@@ -346,6 +401,7 @@ export function createStoreOrchestrator<TContext, TScope extends string>(
 
     status = "running";
 
+    enableReadyScopes();
     resumePolling();
   }
 

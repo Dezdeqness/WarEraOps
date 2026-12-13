@@ -26,9 +26,6 @@ export function createMuActions(store: AppStore, orchestrator: AppOrchestrator) 
       ...orchestrator.getContext(),
       muId,
     });
-
-    orchestrator.resetScope("mu");
-    orchestrator.activateScope("mu");
   }
 
   return {

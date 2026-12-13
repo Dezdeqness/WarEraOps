@@ -6,8 +6,15 @@ import type { ApplicationContext, AppStoreScope } from "./types";
 
 export function createAppOrchestrator(store: AppStore) {
   const orchestrator = createStoreOrchestrator<ApplicationContext, AppStoreScope>({
-    muId: null,
-    userId: null,
+    context: {
+      muId: null,
+      userId: null,
+    },
+    scopes: {
+      global: { contextKeys: [] },
+      mu: { contextKeys: ["muId"] },
+      user: { contextKeys: ["userId"] },
+    },
   });
 
   registerStores(orchestrator, store);

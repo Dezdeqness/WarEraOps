@@ -24,21 +24,14 @@ export function createAppBootstrap(
 
     pending = Promise.resolve()
       .then(async () => {
-        orchestrator.activateScope("global");
         orchestrator.start();
 
         await orchestrator.initialize();
 
-        const muId = selectSelectedMuId(store.getState());
-
         orchestrator.setContext({
-          muId,
-          userId: null,
+          ...orchestrator.getContext(),
+          muId: selectSelectedMuId(store.getState()),
         });
-
-        if (muId) {
-          orchestrator.activateScope("mu");
-        }
 
         lifecycle.start();
 

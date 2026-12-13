@@ -4,9 +4,11 @@ export { createStoreOrchestrator } from "./orchestrator/orchestrator";
 export type {
   OrchestratorStatus,
   RefreshStrategy,
+  ScopeConfig,
   ScopeStatus,
   StoreContext,
   StoreOrchestrator,
+  StoreOrchestratorOptions,
   StoreRegistration,
   StoreRuntimeState,
   StoreStatus,
