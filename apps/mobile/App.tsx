@@ -4,7 +4,10 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { env } from "@/config/env.ts";
 
+import { displayName } from "./app.json";
+
 const runtime = createAppRuntime({
+  appName: displayName,
   baseUrl: env.apiBaseUrl,
 });
 

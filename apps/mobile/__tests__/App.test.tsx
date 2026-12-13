@@ -3,6 +3,7 @@ import ReactTestRenderer from "react-test-renderer";
 
 test("renders correctly", async () => {
   const runtime = createAppRuntime({
+    appName: "Vanguard",
     baseUrl: "https://mu-tracker.fly.dev",
   });
 

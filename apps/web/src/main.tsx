@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { env } from "@/config/env.ts";
 
 const runtime = createAppRuntime({
+  appName: "Vanguard",
   baseUrl: env.apiBaseUrl,
 });
 
