@@ -3,10 +3,11 @@ import type { RouteDefinitions } from "@lib/navigation";
 import { MainScreen } from "./screens/MainScreen";
 import { SelectMuScreen } from "./screens/SelectMuScreen";
 
-export interface AppRoutes {
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type AppRoutes = {
   main: undefined;
   "select-mu": undefined;
-}
+};
 
 export const appRoutes = {
   main: {

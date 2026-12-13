@@ -37,8 +37,9 @@ export function createAppBootstrap(
         });
 
         if (muId) {
-          orchestrator.activateScope("global");
+          orchestrator.activateScope("mu");
         }
+
         lifecycle.start();
 
         initialized = true;

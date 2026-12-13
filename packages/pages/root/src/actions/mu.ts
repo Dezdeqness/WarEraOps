@@ -4,54 +4,37 @@ import type { AppOrchestrator } from "../bootstrap/orchestrator";
 import { STORE_IDS } from "../bootstrap/types";
 import type { AppStore } from "../store/types";
 
+function ignore(): void {}
+
 export function createMuActions(store: AppStore, orchestrator: AppOrchestrator) {
-  function resumeScopes(): void {
-    orchestrator.resumeScope("mu");
-    orchestrator.resumeScope("user");
+  function loadMuList(): void {
+    orchestrator.ensure(STORE_IDS.muList).catch(ignore);
   }
 
-  async function openMuSelection(): Promise<void> {
-    orchestrator.pauseScope("mu");
-    orchestrator.pauseScope("user");
-
-    await orchestrator.ensure(STORE_IDS.muList);
-  }
-
-  function cancelMuSelection(): void {
-    resumeScopes();
+  function refreshMuList(): void {
+    orchestrator.refresh(STORE_IDS.muList).catch(ignore);
   }
 
   function selectMilitaryUnit(muId: string): void {
-    const currentMuId = selectSelectedMuId(store.getState());
-
-    if (currentMuId === muId) {
-      resumeScopes();
+    if (selectSelectedMuId(store.getState()) === muId) {
       return;
     }
 
     store.dispatch(selectMu(muId));
 
-    orchestrator.resetScope("user");
-    orchestrator.resetScope("mu");
-
     orchestrator.setContext({
       ...orchestrator.getContext(),
       muId,
-      userId: null,
     });
 
+    orchestrator.resetScope("mu");
     orchestrator.activateScope("mu");
   }
 
-  async function refreshMuList(): Promise<void> {
-    await orchestrator.refresh(STORE_IDS.muList);
-  }
-
   return {
-    openMuSelection,
-    cancelMuSelection,
-    selectMilitaryUnit,
+    loadMuList,
     refreshMuList,
+    selectMilitaryUnit,
   };
 }
 
