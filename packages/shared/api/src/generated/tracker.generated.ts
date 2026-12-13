@@ -10,6 +10,19 @@
  * ---------------------------------------------------------------
  */
 
+/** GET /v1/access — what this reader may do. Other people's roles and exceptions never leave the server. */
+export interface AccessResponse {
+  allMus: boolean;
+  byDefault: boolean;
+  features: Feature[];
+  /** the units whose own data this reader may see; empty, with `allMus` false, means none of their own */
+  mus: string[];
+  /** A role's name: one of the built-in four, or one an operator added. */
+  role: Role;
+  /** when the config was last changed, and whether it is still the built-in one */
+  updatedAt: number;
+}
+
 /** PUT /v1/admin/settings/budgets — the whole table at once; {} puts the defaults back. */
 export interface AdminBudgetsRequest {
   /** Damage worth spending on a tier, by tier: the "to <tier>" cells of a battle list burn in the tier's colour when what the tier still costs is within its figure. A tier left out is never lit. */
@@ -77,6 +90,7 @@ export type ApiErrorCode =
   | "bad_request"
   | "not_ready"
   | "forbidden"
+  | "no_feature"
   | "too_many";
 
 export interface BattleConfig {
@@ -109,6 +123,8 @@ export interface BattleResponse {
 }
 
 export interface BattleSide {
+  /** there is no bounty on this side unless this is here */
+  bounty?: SideBounty;
   country: string;
   countryOrders: string[];
   muOrders: string[];
@@ -144,6 +160,8 @@ export interface Block {
   floor: number;
   /** first and last rank of the block */
   from: number;
+  /** Damage of the second-cheapest rank in the block — the next spot up from its floor. The price a tier column shows only passes the floor, so this says what the spot above it costs; `null` when the block holds one rank. */
+  nextUp?: number | null;
   tier: Tier;
   to: number;
   /** damage of the best rank in the block */
@@ -203,6 +221,26 @@ export interface DeliveryLogEntry {
   /** where the notification pointed, as a route of this app ("./#/battles/mine/<id>") */
   url?: string;
 }
+
+export type Feature =
+  | "battles.all"
+  | "battles.mu"
+  | "battles.mine"
+  | "battle.details"
+  | "ranking.full"
+  | "pool.battle"
+  | "summary.make"
+  | "budgets.view"
+  | "budgets.edit"
+  | "player.pick"
+  | "player.any"
+  | "roster.view"
+  | "damage.view"
+  | "forecast.view"
+  | "mu.choose"
+  | "push.self"
+  | "push.manage"
+  | "admin.panel";
 
 /** One damage bonus of a side, as the apps list it. */
 export interface ForecastBonus {
@@ -386,8 +424,12 @@ export interface MusResponse {
 
 /** The switches a device can turn on; the numbers are "how early", 0 = off. */
 export interface NotifyEvents {
+  /** a bounty appeared in a battle the unit is ordered to */
+  bounty: boolean;
   /** HP percent of the bar from which regen is about to go to waste */
   hpFull: number;
+  /** a mercenary contract the unit has won: what to hit, and for how much */
+  muContract: boolean;
   newMuBattle: boolean;
   /** minutes before the pill's buff runs out */
   pillEnd: number;
@@ -563,6 +605,8 @@ export type PushEventName =
   | "newMuBattle"
   | "pillEnd"
   | "hpFull"
+  | "bounty"
+  | "muContract"
   | "summary"
   | "test";
 
@@ -581,6 +625,9 @@ export interface RegionInfo {
 export interface RemoveParams {
   id: string;
 }
+
+/** A role's name: one of the built-in four, or one an operator added. */
+export type Role = string;
 
 export type RosterBuild = "war" | "eco" | "loot";
 
@@ -719,6 +766,18 @@ export interface SettingsResponse {
   byDefault: boolean;
   /** when the budgets were last changed */
   updatedAt: number;
+}
+
+/** A reward a country put on one side of a battle: it pays by damage until the pool runs out. */
+export interface SideBounty {
+  /** when it started paying (ms) */
+  from: number;
+  /** what is left of it; a hair below zero means the last payout overshot */
+  left: number;
+  /** what a thousand damage pays */
+  perK: number;
+  /** the whole reward that was put up */
+  total: number;
 }
 
 /** One line of user.getUserById's `skills` (not every field is set for every skill). */
@@ -905,10 +964,7 @@ export interface FullRequestParams extends Omit<RequestInit, "body"> {
   cancelToken?: CancelToken;
 }
 
-export type RequestParams = Omit<
-  FullRequestParams,
-  "body" | "method" | "query" | "path"
->;
+export type RequestParams = Omit<FullRequestParams, "body" | "method" | "query" | "path">;
 
 export interface ApiConfig<SecurityDataType = unknown> {
   baseUrl?: string;
@@ -919,8 +975,7 @@ export interface ApiConfig<SecurityDataType = unknown> {
   customFetch?: typeof fetch;
 }
 
-export interface HttpResponse<D extends unknown, E extends unknown = unknown>
-  extends Response {
+export interface HttpResponse<D extends unknown, E extends unknown = unknown> extends Response {
   data: D;
   error: E;
 }
@@ -939,8 +994,7 @@ export class HttpClient<SecurityDataType = unknown> {
   private securityData: SecurityDataType | null = null;
   private securityWorker?: ApiConfig<SecurityDataType>["securityWorker"];
   private abortControllers = new Map<CancelToken, AbortController>();
-  private customFetch = (...fetchParams: Parameters<typeof fetch>) =>
-    fetch(...fetchParams);
+  private customFetch = (...fetchParams: Parameters<typeof fetch>) => fetch(...fetchParams);
 
   private baseApiParams: RequestParams = {
     credentials: "same-origin",
@@ -973,9 +1027,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
   protected toQueryString(rawQuery?: QueryParamsType): string {
     const query = rawQuery || {};
-    const keys = Object.keys(query).filter(
-      (key) => "undefined" !== typeof query[key],
-    );
+    const keys = Object.keys(query).filter((key) => "undefined" !== typeof query[key]);
     return keys
       .map((key) =>
         Array.isArray(query[key])
@@ -1000,9 +1052,7 @@ export class HttpClient<SecurityDataType = unknown> {
         ? JSON.stringify(input)
         : input,
     ["text/plain"]: (input: any) =>
-      input !== null && typeof input !== "string"
-        ? JSON.stringify(input)
-        : input,
+      input !== null && typeof input !== "string" ? JSON.stringify(input) : input,
     ["multipart/form-data"]: (input: any) => {
       if (input instanceof FormData) {
         return input;
@@ -1021,14 +1071,10 @@ export class HttpClient<SecurityDataType = unknown> {
         return formData;
       }, new FormData());
     },
-    ["application/x-www-form-urlencoded"]: (input: any) =>
-      this.toQueryString(input),
+    ["application/x-www-form-urlencoded"]: (input: any) => this.toQueryString(input),
   };
 
-  protected mergeRequestParams(
-    params1: RequestParams,
-    params2?: RequestParams,
-  ): RequestParams {
+  protected mergeRequestParams(params1: RequestParams, params2?: RequestParams): RequestParams {
     return {
       ...this.baseApiParams,
       ...params1,
@@ -1041,9 +1087,7 @@ export class HttpClient<SecurityDataType = unknown> {
     };
   }
 
-  protected createAbortSignal = (
-    cancelToken: CancelToken,
-  ): AbortSignal | undefined => {
+  protected createAbortSignal = (cancelToken: CancelToken): AbortSignal | undefined => {
     if (this.abortControllers.has(cancelToken)) {
       const abortController = this.abortControllers.get(cancelToken);
       if (abortController) {
@@ -1093,18 +1137,10 @@ export class HttpClient<SecurityDataType = unknown> {
         ...requestParams,
         headers: {
           ...(requestParams.headers || {}),
-          ...(type && type !== "multipart/form-data"
-            ? { "Content-Type": type }
-            : {}),
+          ...(type && type !== "multipart/form-data" ? { "Content-Type": type } : {}),
         },
-        signal:
-          (cancelToken
-            ? this.createAbortSignal(cancelToken)
-            : requestParams.signal) || null,
-        body:
-          typeof body === "undefined" || body === null
-            ? null
-            : payloadFormatter(body),
+        signal: (cancelToken ? this.createAbortSignal(cancelToken) : requestParams.signal) || null,
+        body: typeof body === "undefined" || body === null ? null : payloadFormatter(body),
       },
     ).then(async (response) => {
       const r = response as HttpResponse<T, E>;
@@ -1145,10 +1181,26 @@ export class HttpClient<SecurityDataType = unknown> {
  *
  * WarEra battles, loot pools and push notifications, collected once for every app. The read endpoints answer from the last collection cycle and carry an ETag; the admin ones need ADMIN_TOKEN.
  */
-export class Api<
-  SecurityDataType extends unknown,
-> extends HttpClient<SecurityDataType> {
+export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDataType> {
   v1 = {
+    /**
+     * No description
+     *
+     * @tags read
+     * @name AccessOf
+     * @summary What this reader may see and do: their role, their features, their units
+     * @request GET:/v1/access
+     * @response `200` `AccessResponse` answered from memory and never cached: it changes the moment one signs in or out
+     * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
+     */
+    accessOf: (params: RequestParams = {}) =>
+      this.request<AccessResponse, ApiError>({
+        path: `/v1/access`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
     /**
      * No description
      *
@@ -1157,10 +1209,11 @@ export class Api<
      * @summary One battle: both pools in full, with the names of the players in them
      * @request GET:/v1/battle/{id}
      * @response `200` `BattleResponse` ETag = the snapshot time and the battle
+     * @response `403` `void` needs the feature "battle.details"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     battle: ({ id }: BattleParams, params: RequestParams = {}) =>
-      this.request<BattleResponse, ApiError>({
+      this.request<BattleResponse, void | ApiError>({
         path: `/v1/battle/${id}`,
         method: "GET",
         format: "json",
@@ -1175,12 +1228,40 @@ export class Api<
      * @summary Every active battle with its sides, round and both pool summaries
      * @request GET:/v1/battles
      * @response `200` `BattlesResponse` ETag = the snapshot time
+     * @response `403` `void` needs the feature "battles.all"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     battles: (params: RequestParams = {}) =>
-      this.request<BattlesResponse, ApiError>({
+      this.request<BattlesResponse, void | ApiError>({
         path: `/v1/battles`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags push
+     * @name ByEndpoint
+     * @summary The subscription this browser already holds, found by its push endpoint
+     * @request POST:/v1/subscribe/find
+     * @response `200` `SubscriptionInfo`
+     * @response `403` `void` needs the feature "push.self"
+     * @response `default` `ApiError` an error: 400, 404, or 429 when a player has too many devices
+     */
+    byEndpoint: (
+      data: {
+        /** the browser push endpoint */
+        endpoint?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<SubscriptionInfo, void | ApiError>({
+        path: `/v1/subscribe/find`,
+        method: "POST",
+        body: data,
+        type: "application/json",
         format: "json",
         ...params,
       }),
@@ -1193,10 +1274,11 @@ export class Api<
      * @summary What a player can still take out of the battles they are in: damage, tier and the items in reach
      * @request GET:/v1/forecast/{id}
      * @response `200` `ForecastResponse`
+     * @response `403` `void` needs the feature "battles.mine"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     forecast: ({ id, ...query }: ForecastParams, params: RequestParams = {}) =>
-      this.request<ForecastResponse, ApiError>({
+      this.request<ForecastResponse, void | ApiError>({
         path: `/v1/forecast/${id}`,
         method: "GET",
         query: query,
@@ -1212,10 +1294,11 @@ export class Api<
      * @summary What this device is subscribed to, and its last deliveries
      * @request GET:/v1/subscribe/{id}
      * @response `200` `SubscriptionInfo`
+     * @response `403` `void` needs the feature "push.self"
      * @response `default` `ApiError` an error: 400, 404, or 429 when a player has too many devices
      */
     info: ({ id }: InfoParams, params: RequestParams = {}) =>
-      this.request<SubscriptionInfo, ApiError>({
+      this.request<SubscriptionInfo, void | ApiError>({
         path: `/v1/subscribe/${id}`,
         method: "GET",
         format: "json",
@@ -1230,10 +1313,11 @@ export class Api<
      * @summary An MU: its members with their current state, and the battles they fight in
      * @request GET:/v1/mu/{id}
      * @response `200` `MuResponse`
+     * @response `403` `void` needs the feature "battles.mu"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     mu: ({ id }: MuParams, params: RequestParams = {}) =>
-      this.request<MuResponse, ApiError>({
+      this.request<MuResponse, void | ApiError>({
         path: `/v1/mu/${id}`,
         method: "GET",
         format: "json",
@@ -1248,13 +1332,11 @@ export class Api<
      * @summary A player's place in one pool: the drops above with their cost in hits, the two upgrades worth naming, and who is catching up
      * @request GET:/v1/player/{id}/pool/{battleId}/{kind}
      * @response `200` `PlayerPoolResponse`
+     * @response `403` `void` needs the feature "damage.view"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
-    playerPool: (
-      { id, battleId, kind }: PlayerPoolParams,
-      params: RequestParams = {},
-    ) =>
-      this.request<PlayerPoolResponse, ApiError>({
+    playerPool: ({ id, battleId, kind }: PlayerPoolParams, params: RequestParams = {}) =>
+      this.request<PlayerPoolResponse, void | ApiError>({
         path: `/v1/player/${id}/pool/${battleId}/${kind}`,
         method: "GET",
         format: "json",
@@ -1269,10 +1351,11 @@ export class Api<
      * @summary Pool rows of every battle at once, for forecasting against the whole ranking
      * @request GET:/v1/pools
      * @response `200` `PoolsResponse` a few hundred KB gzipped
+     * @response `403` `void` needs the feature "ranking.full"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     pools: (params: RequestParams = {}) =>
-      this.request<PoolsResponse, ApiError>({
+      this.request<PoolsResponse, void | ApiError>({
         path: `/v1/pools`,
         method: "GET",
         format: "json",
@@ -1287,10 +1370,11 @@ export class Api<
      * @summary Unsubscribe this device
      * @request DELETE:/v1/subscribe/{id}
      * @response `204` `void` unsubscribed
+     * @response `403` `void` needs the feature "push.self"
      * @response `default` `ApiError` an error: 400, 404, or 429 when a player has too many devices
      */
     remove: ({ id }: RemoveParams, params: RequestParams = {}) =>
-      this.request<void, ApiError>({
+      this.request<void, void | ApiError>({
         path: `/v1/subscribe/${id}`,
         method: "DELETE",
         ...params,
@@ -1304,10 +1388,11 @@ export class Api<
      * @summary Every member of a unit with the damage they can put into a battle now, in 8 hours and in a day
      * @request GET:/v1/roster/{id}
      * @response `200` `RosterResponse`
+     * @response `403` `void` needs the feature "roster.view"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     roster: ({ id, ...query }: RosterParams, params: RequestParams = {}) =>
-      this.request<RosterResponse, ApiError>({
+      this.request<RosterResponse, void | ApiError>({
         path: `/v1/roster/${id}`,
         method: "GET",
         query: query,
@@ -1323,10 +1408,11 @@ export class Api<
      * @summary The MUs this server serves: what the apps may ask for
      * @request GET:/v1/mus
      * @response `200` `MusResponse`
+     * @response `403` `void` needs the feature "mu.choose"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     servedMus: (params: RequestParams = {}) =>
-      this.request<MusResponse, ApiError>({
+      this.request<MusResponse, void | ApiError>({
         path: `/v1/mus`,
         method: "GET",
         format: "json",
@@ -1377,10 +1463,11 @@ export class Api<
      * @summary Subscribe a device to a player's events
      * @request POST:/v1/subscribe
      * @response `201` `SubscriptionInfo`
+     * @response `403` `void` needs the feature "push.self"
      * @response `default` `ApiError` an error: 400, 404, or 429 when a player has too many devices
      */
     subscribe: (data: SubscribeRequest, params: RequestParams = {}) =>
-      this.request<SubscriptionInfo, ApiError>({
+      this.request<SubscriptionInfo, void | ApiError>({
         path: `/v1/subscribe`,
         method: "POST",
         body: data,
@@ -1397,6 +1484,7 @@ export class Api<
      * @summary Change which events are on, or which player the device follows
      * @request PATCH:/v1/subscribe/{id}
      * @response `200` `SubscriptionInfo`
+     * @response `403` `void` needs the feature "push.self"
      * @response `default` `ApiError` an error: 400, 404, or 429 when a player has too many devices
      */
     update: (
@@ -1409,7 +1497,7 @@ export class Api<
       },
       params: RequestParams = {},
     ) =>
-      this.request<SubscriptionInfo, ApiError>({
+      this.request<SubscriptionInfo, void | ApiError>({
         path: `/v1/subscribe/${id}`,
         method: "PATCH",
         body: data,
@@ -1426,10 +1514,11 @@ export class Api<
      * @summary A player: their profile, MU, the orders that pay them and where they stand in every battle
      * @request GET:/v1/user/{id}
      * @response `200` `UserResponse`
+     * @response `403` `void` needs the feature "battles.mine"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     user: ({ id }: UserParams, params: RequestParams = {}) =>
-      this.request<UserResponse, ApiError>({
+      this.request<UserResponse, void | ApiError>({
         path: `/v1/user/${id}`,
         method: "GET",
         format: "json",
@@ -1444,10 +1533,11 @@ export class Api<
      * @summary Names and avatars of up to 100 players
      * @request GET:/v1/users
      * @response `200` `Record<string,UserLite>` user id → name and avatar; ids WarEra does not know are left out
+     * @response `403` `void` needs the feature "player.pick"
      * @response `default` `ApiError` an error: 400, 403, 404, 502, or 503 while the first cycle runs
      */
     users: (query: UsersParams, params: RequestParams = {}) =>
-      this.request<Record<string, UserLite>, ApiError>({
+      this.request<Record<string, UserLite>, void | ApiError>({
         path: `/v1/users`,
         method: "GET",
         query: query,
